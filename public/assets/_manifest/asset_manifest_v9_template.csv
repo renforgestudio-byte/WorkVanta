@@ -1,0 +1,12 @@
+original_file_name,new_file_name,folder,format,asset_type,page_or_module_usage,source,safe_to_use,license_notes,status,notes
+workvanta-logo.png,workvanta-logo.png,brand,png,brand,sidebar; auth layout; marketing layout; onboarding,generated_custom_icon,yes,Internal WorkVanta brand asset,used,Primary wordmark used across the app
+workvanta-favicon.png,workvanta-favicon.png,brand,png,brand,public/favicon meta tag,generated_custom_icon,yes,Internal WorkVanta brand asset,used,
+modern-w-logo-with-brand-name.webp,modern-w-logo-with-brand-name.webp,brand,webp,ui_reference,Brand guidelines reference,user_provided,yes,Internal reference,reference_only,
+orange-brand-logo-on-transparent-background.webp,orange-brand-logo-on-transparent-background.webp,brand,webp,ui_reference,Brand guidelines reference,user_provided,yes,Internal reference,reference_only,
+workvanta-brand-guidelines-dashboard.webp,workvanta-brand-guidelines-dashboard.webp,brand,webp,ui_reference,Brand guidelines dashboard,user_provided,yes,Internal reference,reference_only,
+google-workspace-logo-on-transparent-background.webp,google-workspace-logo-on-transparent-background.webp,integrations/logos,webp,vendor_logo,Integration cards (Google Workspace),official_brand_kit,needs_review,Google brand resource — verify usage scope before launch,used,
+outlook-logo-on-transparent-background.webp,outlook-logo-on-transparent-background.webp,integrations/logos,webp,vendor_logo,Integration cards (Microsoft Outlook),official_brand_kit,needs_review,Microsoft brand tools — verify usage scope before launch,used,
+slack-logo-on-transparent-background.webp,slack-logo-on-transparent-background.webp,integrations/logos,webp,vendor_logo,Integration cards (Slack),official_brand_kit,needs_review,Slack brand guidelines — verify usage scope before launch,used,
+google-workspace-integration-dashboard.webp,google-workspace-integration-dashboard.webp,integrations/logos,webp,ui_reference,/app/settings/integrations/google-workspace,user_provided,yes,Internal reference,reference_only,
+,workvanta-logo.svg,brand/svg-approved,svg,brand,sidebar (potential),generated_custom_icon,yes,Internal WorkVanta brand asset,unused,Drop file here when ready
+,block-hero.svg,icons/cms,svg,icon,CMS block picker,generated_custom_icon,yes,In-house WorkVanta icon,unused,One per CMS block type as needed
