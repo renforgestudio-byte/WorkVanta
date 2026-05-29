@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { env, isMetaLeadAdsConfigured } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recordWebhookEvent } from "@/lib/webhooks";
 
 // Meta Lead Ads webhook.
 // GET: subscription verification (echo the hub.challenge).
@@ -88,6 +89,17 @@ export async function POST(request: NextRequest) {
       if (change.field !== "leadgen") continue;
       const { leadgen_id, page_id, form_id } = change.value;
       if (!leadgen_id || !page_id) continue;
+
+      // Idempotency: Meta retries leadgen deliveries. Dedup on leadgen_id so
+      // we never create the same lead twice.
+      const dedup = await recordWebhookEvent({
+        provider: "meta_lead_ads",
+        eventType: "leadgen",
+        idempotencyKey: String(leadgen_id),
+        signatureValid: true,
+        payload: change,
+      });
+      if (dedup.alreadyProcessed) continue;
 
       // Map page → workspace
       const { data: link } = await admin

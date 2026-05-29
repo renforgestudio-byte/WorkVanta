@@ -1,26 +1,50 @@
 import Link from "next/link";
-import { Bot, Settings2, Sparkles } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { SetupRequiredState } from "@/components/ui/empty-state";
-import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { AiChatPanel } from "@/components/ai/ai-chat-panel";
+import { AiUsageMeter } from "@/components/ai/ai-usage-meter";
 import { isAIProviderConfigured, isAiByokConfigured } from "@/lib/env";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
+import { createServerClient } from "@/lib/supabase/server";
+import { hasPermission } from "@/lib/auth/permissions";
+import { PermissionDeniedState } from "@/components/ui/error-state";
 
 export const metadata = { title: "AI Assistant" };
 
-const CAPABILITIES = [
-  "Summarize a lead, deal, or client record",
-  "Draft a follow-up email or SMS",
-  "Generate an SOP from a description",
-  "Search across your SOPs and documents",
-  "Draft a campaign brief",
-];
+interface UsageRow {
+  monthly_action_limit: number | null;
+  current_actions: number;
+  current_tokens: number;
+  current_cost_cents: number;
+}
 
 export default async function AiAssistantPage() {
-  await requireWorkspaceContext();
+  const ctx = await requireWorkspaceContext();
   const platformReady = isAIProviderConfigured();
   const byokReady = isAiByokConfigured();
-  const ready = platformReady || byokReady;
+
+  // BYOK-configured workspaces may have a connected provider even if the
+  // platform key is absent; check for any enabled+connected workspace provider.
+  const supabase = await createServerClient();
+  const { data: providers } = await supabase
+    .from("workspace_ai_provider_settings")
+    .select("status,enabled")
+    .eq("workspace_id", ctx.workspace.id)
+    .eq("enabled", true)
+    .eq("status", "connected");
+  const hasWorkspaceProvider = (providers ?? []).length > 0;
+  const ready = platformReady || (byokReady && hasWorkspaceProvider);
+
+  const { data: usage } = await supabase
+    .from("ai_usage_limits")
+    .select("monthly_action_limit,current_actions,current_tokens,current_cost_cents")
+    .eq("workspace_id", ctx.workspace.id)
+    .eq("scope", "workspace")
+    .maybeSingle();
+  const u = usage as UsageRow | null;
+
+  const canUse = hasPermission(ctx.role, "records.create");
 
   return (
     <div className="space-y-6">
@@ -38,51 +62,37 @@ export default async function AiAssistantPage() {
       {!ready ? (
         <SetupRequiredState
           title="Connect an AI provider to start"
-          description="AI features require either a platform AI key or your own provider key (BYOK). No AI runs until a provider is connected — we never fake AI output."
+          description="AI features require either a platform AI key or your own connected provider key (BYOK). No AI runs until a provider is connected — we never fake AI output."
           action={
             <Link href="/app/settings/ai-provider" className="btn-primary h-9 px-3 text-sm">
               Set up AI provider
             </Link>
           }
         />
+      ) : !canUse ? (
+        <PermissionDeniedState description="Your role can view the workspace but not use the AI assistant. Ask an admin to update your permissions." />
       ) : (
-        <Card>
-          <CardHeader title="Assistant" subtitle="Provider connected. Full chat lands with the AI usage engine in Phase 7." />
-          <CardBody>
-            <div className="flex items-start gap-3 rounded-xl border border-brand-border bg-slate-50 p-4">
-              <Bot className="mt-0.5 h-5 w-5 text-brand-violet" />
-              <p className="text-sm text-brand-muted">
-                The provider is configured. The metered chat interface, usage
-                tracking, and per-feature model selection are wired up in Phase 7
-                (AI / BYOK / usage engine). This page confirms your provider is
-                ready and shows what the assistant will do.
-              </p>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
+          <AiChatPanel />
+          <div className="space-y-4">
+            <AiUsageMeter
+              used={u?.current_actions ?? 0}
+              limit={u?.monthly_action_limit ?? null}
+              tokens={u?.current_tokens ?? undefined}
+              costCents={u?.current_cost_cents ?? undefined}
+            />
+            <div className="card p-4 text-xs text-brand-muted">
+              Every message is metered against your workspace AI limit and routed
+              through your connected provider. Keys are decrypted server-side and
+              never exposed to the browser.{" "}
+              <Link href="/app/settings/ai/usage" className="text-brand-blue underline">
+                View detailed usage
+              </Link>
+              .
             </div>
-          </CardBody>
-        </Card>
+          </div>
+        </div>
       )}
-
-      <Card>
-        <CardHeader title="What the assistant can do" />
-        <CardBody>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {CAPABILITIES.map((c) => (
-              <li key={c} className="flex items-center gap-2 rounded-lg border border-brand-border bg-white p-3 text-sm">
-                <Sparkles className="h-4 w-4 shrink-0 text-brand-violet" />
-                {c}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-brand-muted">
-            Every AI action will be metered and billed per your plan + AI add-on.
-            Manage limits and provider keys in{" "}
-            <Link href="/app/settings/ai-provider" className="text-brand-blue underline">
-              AI settings
-            </Link>
-            .
-          </p>
-        </CardBody>
-      </Card>
     </div>
   );
 }

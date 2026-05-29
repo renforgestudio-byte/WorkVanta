@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { env, isStripeConfigured } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recordWebhookEvent, markWebhookEvent } from "@/lib/webhooks";
 
 // Stripe sends webhooks with raw bodies; we need to read the raw text for
 // signature verification.
@@ -37,6 +38,19 @@ export async function POST(request: NextRequest) {
     event = JSON.parse(payload) as StripeEvent;
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  }
+
+  // Idempotency: Stripe may redeliver the same event id. Record it first;
+  // skip processing on replay.
+  const dedup = await recordWebhookEvent({
+    provider: "stripe",
+    eventType: event.type,
+    idempotencyKey: event.id,
+    signatureValid: true,
+    payload: event,
+  });
+  if (dedup.alreadyProcessed) {
+    return NextResponse.json({ received: true, duplicate: true });
   }
 
   const admin = createAdminClient();
@@ -126,9 +140,11 @@ export async function POST(request: NextRequest) {
     }
   } catch (err) {
     console.error("[stripe webhook]", err);
+    await markWebhookEvent(dedup.eventId, "failed", (err as Error).message);
     return NextResponse.json({ error: "handler_error" }, { status: 500 });
   }
 
+  await markWebhookEvent(dedup.eventId, "processed");
   return NextResponse.json({ received: true });
 }
 

@@ -93,10 +93,11 @@ export default async function InboxPage() {
               {rows.map((t) => {
                 const Icon = CHANNEL_ICONS[t.channel_type] ?? Mail;
                 return (
-                  <li
-                    key={t.id}
-                    className="flex items-center justify-between gap-3 py-3 text-sm"
-                  >
+                  <li key={t.id}>
+                    <Link
+                      href={`/app/messages/${t.id}`}
+                      className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 text-sm transition-colors hover:bg-slate-50"
+                    >
                     <div className="flex items-center gap-3">
                       <Icon className="h-4 w-4 text-brand-blue" />
                       <div>
@@ -123,6 +124,7 @@ export default async function InboxPage() {
                       </span>
                       <StatusBadge status={t.status} />
                     </div>
+                    </Link>
                   </li>
                 );
               })}

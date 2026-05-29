@@ -30,17 +30,40 @@ async function handler(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const plan = (searchParams.get("plan") ?? "pro").toLowerCase();
-  const priceId =
-    plan === "enterprise" ? env.stripePriceEnterprise : env.stripePricePro;
-  if (!priceId) {
-    return NextResponse.redirect(
-      `${origin}/app/billing?error=price_not_configured_${plan}`,
-      303
-    );
+  const supabase = await createServerClient();
+  const addonSlug = searchParams.get("addon");
+
+  // Resolve the price: an AI add-on (by slug) or a base plan.
+  let priceId: string | null = null;
+  let successPath = "/app/billing?checkout=success";
+  let errorPath = "/app/billing";
+
+  if (addonSlug) {
+    errorPath = "/app/billing/add-ons";
+    const { data: addon } = await supabase
+      .from("ai_addons")
+      .select("slug,stripe_price_id,is_enterprise_only,status")
+      .eq("slug", addonSlug)
+      .maybeSingle();
+    const a = addon as
+      | { stripe_price_id: string | null; is_enterprise_only: boolean; status: string }
+      | null;
+    if (!a || a.status !== "published" || a.is_enterprise_only) {
+      return NextResponse.redirect(`${origin}/app/billing/add-ons?error=addon_unavailable`, 303);
+    }
+    if (!a.stripe_price_id) {
+      return NextResponse.redirect(`${origin}/app/billing/add-ons?error=addon_price_not_linked`, 303);
+    }
+    priceId = a.stripe_price_id;
+    successPath = "/app/billing/add-ons?checkout=success";
+  } else {
+    const plan = (searchParams.get("plan") ?? "pro").toLowerCase();
+    priceId = plan === "enterprise" ? env.stripePriceEnterprise : env.stripePricePro;
+    if (!priceId) {
+      return NextResponse.redirect(`${origin}/app/billing?error=price_not_configured_${plan}`, 303);
+    }
   }
 
-  const supabase = await createServerClient();
   const { data: sub } = await supabase
     .from("subscriptions")
     .select("stripe_customer_id")
@@ -51,14 +74,14 @@ async function handler(request: NextRequest) {
     const session = await createCheckoutSession({
       customerId: (sub?.stripe_customer_id as string | undefined) ?? undefined,
       priceId,
-      successUrl: `${env.appUrl}/app/billing?checkout=success`,
-      cancelUrl: `${env.appUrl}/pricing`,
+      successUrl: `${env.appUrl}${successPath}`,
+      cancelUrl: `${env.appUrl}${errorPath}`,
     });
     return NextResponse.redirect(session.url, 303);
   } catch (err) {
     const message = err instanceof Error ? err.message : "stripe_error";
     return NextResponse.redirect(
-      `${origin}/app/billing?error=${encodeURIComponent(message)}`,
+      `${origin}${errorPath}?error=${encodeURIComponent(message)}`,
       303
     );
   }

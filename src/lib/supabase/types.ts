@@ -180,6 +180,49 @@ export interface Database {
       // Phase 5: CRM activities + referrals
       crm_activities: AnyTable;
       referrals: AnyTable;
+      // Phase 6: Real Estate
+      properties: AnyTable;
+      units: AnyTable;
+      tenants: AnyTable;
+      leases: AnyTable;
+      rent_payments: AnyTable;
+      maintenance_requests: AnyTable;
+      showings: AnyTable;
+      property_transactions: AnyTable;
+      // Phase 6: Finance
+      invoices: AnyTable;
+      invoice_lines: AnyTable;
+      expenses: AnyTable;
+      payments: AnyTable;
+      payroll_runs: AnyTable;
+      claims: AnyTable;
+      owner_statements: AnyTable;
+      // Phase 6: Healthcare (PHI)
+      patients: AnyTable;
+      providers: AnyTable;
+      appointments: AnyTable;
+      encounters: AnyTable;
+      care_plans: AnyTable;
+      lab_results: AnyTable;
+      prescriptions: AnyTable;
+      phi_access_logs: AnyTable;
+      // Phase 6b: Contractors / Field Service
+      vendors: AnyTable;
+      projects: AnyTable;
+      estimates: AnyTable;
+      work_orders: AnyTable;
+      field_jobs: AnyTable;
+      safety_incidents: AnyTable;
+      inspections: AnyTable;
+      inventory_items: AnyTable;
+      purchase_orders: AnyTable;
+      // Phase 6b: Local Business
+      bookings: AnyTable;
+      reviews: AnyTable;
+      customer_feedback: AnyTable;
+      surveys: AnyTable;
+      survey_responses: AnyTable;
+      service_requests: AnyTable;
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

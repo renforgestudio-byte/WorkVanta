@@ -40,6 +40,16 @@ import {
   Bot,
   FormInput,
   Gift,
+  Building,
+  Receipt,
+  HeartPulse,
+  Wallet,
+  Hammer,
+  Store,
+  Stethoscope,
+  ClipboardList,
+  FlaskConical,
+  LifeBuoy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/lib/supabase/types";
@@ -123,6 +133,89 @@ const SECTIONS: Section[] = [
           { href: "/app/timesheets", label: "My Timesheet", icon: Timer, match: "exact" },
           { href: "/app/timesheets/team", label: "Team", icon: Timer },
           { href: "/app/timesheets/approvals", label: "Approvals", icon: Timer },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Real Estate",
+    items: [
+      {
+        href: "/app/properties",
+        label: "Properties",
+        icon: Building,
+        children: [
+          { href: "/app/properties", label: "All properties", icon: Building, match: "exact" },
+          { href: "/app/properties/leases", label: "Leases", icon: FileText },
+          { href: "/app/properties/rent-collection", label: "Rent", icon: Wallet },
+          { href: "/app/properties/maintenance", label: "Maintenance", icon: Workflow },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Finance",
+    items: [
+      {
+        href: "/app/finance/invoices",
+        label: "Finance",
+        icon: Receipt,
+        children: [
+          { href: "/app/finance/invoices", label: "Invoices", icon: Receipt },
+          { href: "/app/finance/expenses", label: "Expenses", icon: CreditCard },
+          { href: "/app/finance/payments", label: "Payments", icon: Wallet },
+          { href: "/app/finance/owner-statements", label: "Owner statements", icon: BarChart3 },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Field Service",
+    items: [
+      {
+        href: "/app/field-service/projects",
+        label: "Field Service",
+        icon: Hammer,
+        children: [
+          { href: "/app/field-service/projects", label: "Projects", icon: Hammer },
+          { href: "/app/field-service/work-orders", label: "Work orders", icon: ListTodo },
+          { href: "/app/field-service/estimates", label: "Estimates", icon: FileText },
+          { href: "/app/field-service/vendors", label: "Vendors", icon: Building2 },
+          { href: "/app/field-service/inventory", label: "Inventory", icon: FileStack },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Local Business",
+    items: [
+      {
+        href: "/app/local-business/bookings",
+        label: "Local Business",
+        icon: Store,
+        children: [
+          { href: "/app/local-business/bookings", label: "Bookings", icon: CalendarClock },
+          { href: "/app/local-business/reviews", label: "Reviews", icon: Sparkles },
+          { href: "/app/local-business/feedback", label: "Feedback", icon: Megaphone },
+          { href: "/app/local-business/service-requests", label: "Service requests", icon: LifeBuoy },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Healthcare",
+    items: [
+      {
+        href: "/app/healthcare/patients",
+        label: "Healthcare",
+        icon: HeartPulse,
+        children: [
+          { href: "/app/healthcare/patients", label: "Patients", icon: Users },
+          { href: "/app/healthcare/appointments", label: "Appointments", icon: CalendarClock },
+          { href: "/app/healthcare/encounters", label: "Encounters", icon: Stethoscope },
+          { href: "/app/healthcare/care-plans", label: "Care plans", icon: ClipboardList },
+          { href: "/app/healthcare/lab-results", label: "Lab results", icon: FlaskConical },
+          { href: "/app/healthcare/providers", label: "Providers", icon: HeartPulse },
         ],
       },
     ],
