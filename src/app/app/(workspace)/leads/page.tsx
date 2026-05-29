@@ -6,6 +6,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MetricCard } from "@/components/ui/metric-card";
+import { InsightPanel, BreakdownRow } from "@/components/ui/insight-panel";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
 import { listLeads } from "@/lib/services";
@@ -38,6 +39,29 @@ export default async function LeadsPage() {
     (s, r) => s + Number(r.estimated_value ?? 0),
     0
   );
+
+  // Right-rail insights computed from the rows already fetched (no extra query).
+  const STATUS_META = [
+    { key: "new", label: "New", color: "#2563EB" },
+    { key: "contacted", label: "Contacted", color: "#5B2BFF" },
+    { key: "qualified", label: "Qualified", color: "#16C7D9" },
+    { key: "converted", label: "Converted", color: "#16A34A" },
+    { key: "lost", label: "Lost", color: "#94A3B8" },
+  ];
+  const statusBreakdown = STATUS_META.map((m) => ({
+    ...m,
+    count: rows.filter((r) => r.status === m.key).length,
+  })).filter((m) => m.count > 0);
+
+  const sourceCounts = new Map<string, number>();
+  for (const r of rows) {
+    const key = r.source?.trim() || "Unknown";
+    sourceCounts.set(key, (sourceCounts.get(key) ?? 0) + 1);
+  }
+  const topSources = Array.from(sourceCounts.entries())
+    .map(([source, count]) => ({ source, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
 
   const columns: Column<Lead>[] = [
     {
@@ -87,7 +111,42 @@ export default async function LeadsPage() {
   ];
 
   return (
-    <DashboardShell title="Leads" subtitle="Capture, score, and qualify your inbound and outbound leads." actions={<LeadsActionBar /> }>
+    <DashboardShell
+      title="Leads"
+      subtitle="Capture, score, and qualify your inbound and outbound leads."
+      actions={<LeadsActionBar />}
+      right={
+        total === 0 ? undefined : (
+          <div className="space-y-6">
+            <InsightPanel title="Leads by status">
+              {statusBreakdown.map((s) => (
+                <BreakdownRow
+                  key={s.key}
+                  label={s.label}
+                  value={formatNumber(s.count)}
+                  swatch={s.color}
+                  percent={(s.count / total) * 100}
+                />
+              ))}
+            </InsightPanel>
+            <InsightPanel title="Top sources">
+              {topSources.length > 0 ? (
+                topSources.map((s) => (
+                  <BreakdownRow
+                    key={s.source}
+                    label={s.source}
+                    value={formatNumber(s.count)}
+                    percent={(s.count / total) * 100}
+                  />
+                ))
+              ) : (
+                <p className="text-sm text-brand-muted">No source data yet.</p>
+              )}
+            </InsightPanel>
+          </div>
+        )
+      }
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Total Leads" value={formatNumber(total)} />
         <MetricCard label="New" value={formatNumber(newCount)} iconBg="bg-blue-50 text-brand-blue" />
