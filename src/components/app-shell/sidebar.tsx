@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -19,6 +20,8 @@ import {
   Wand2,
   Megaphone,
   Inbox,
+  Mail,
+  MessageCircle,
   Workflow,
   BarChart3,
   Plug2,
@@ -50,6 +53,8 @@ import {
   ClipboardList,
   FlaskConical,
   LifeBuoy,
+  ScanLine,
+  Link as LinkIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/lib/supabase/types";
@@ -61,6 +66,7 @@ type Item = {
   label: string;
   icon: typeof Users;
   match?: "exact" | "prefix";
+  activeHrefs?: string[];
   children?: Item[];
 };
 
@@ -73,7 +79,13 @@ const SECTIONS: Section[] = [
   {
     title: "Workspace",
     items: [
-      { href: "/app", label: "Dashboard", icon: LayoutDashboard, match: "exact" },
+      {
+        href: "/app/dashboard",
+        label: "Dashboard",
+        icon: LayoutDashboard,
+        match: "exact",
+        activeHrefs: ["/app"],
+      },
       { href: "/app/command-center", label: "Command Center", icon: Command },
       { href: "/app/activity", label: "Activity", icon: Activity },
       { href: "/app/notifications", label: "Notifications", icon: Bell },
@@ -88,23 +100,24 @@ const SECTIONS: Section[] = [
         label: "CRM",
         icon: Users,
         children: [
-          { href: "/app/leads", label: "Leads", icon: Target },
-          { href: "/app/pipeline", label: "Pipeline", icon: Briefcase },
+          { href: "/app/crm/leads", label: "Leads", icon: Target, activeHrefs: ["/app/leads"] },
+          { href: "/app/crm/pipeline", label: "Pipeline", icon: Briefcase, activeHrefs: ["/app/pipeline"] },
           { href: "/app/crm/deals", label: "Deals", icon: Briefcase },
-          { href: "/app/companies", label: "Companies", icon: Building2 },
-          { href: "/app/contacts", label: "Contacts", icon: Users },
+          { href: "/app/crm/companies", label: "Companies", icon: Building2, activeHrefs: ["/app/companies"] },
+          { href: "/app/crm/contacts", label: "Contacts", icon: Users, activeHrefs: ["/app/contacts"] },
           { href: "/app/crm/activities", label: "Activities", icon: Activity },
           { href: "/app/crm/referrals", label: "Referrals", icon: Gift },
         ],
       },
       {
-        href: "/app/clients",
+        href: "/app/crm/clients",
         label: "Clients",
         icon: UserSquare2,
+        activeHrefs: ["/app/clients"],
         children: [
-          { href: "/app/clients/all", label: "All", icon: UserSquare2 },
-          { href: "/app/clients/active", label: "Active", icon: UserSquare2 },
-          { href: "/app/clients/health", label: "Health", icon: UserSquare2 },
+          { href: "/app/crm/clients/all", label: "All", icon: UserSquare2, activeHrefs: ["/app/clients/all"] },
+          { href: "/app/crm/clients/active", label: "Active", icon: UserSquare2, activeHrefs: ["/app/clients/active"] },
+          { href: "/app/crm/clients/health", label: "Health", icon: UserSquare2, activeHrefs: ["/app/clients/health"] },
         ],
       },
     ],
@@ -141,14 +154,17 @@ const SECTIONS: Section[] = [
     title: "Real Estate",
     items: [
       {
-        href: "/app/properties",
+        href: "/app/real-estate/properties",
         label: "Properties",
         icon: Building,
+        activeHrefs: ["/app/properties"],
         children: [
-          { href: "/app/properties", label: "All properties", icon: Building, match: "exact" },
-          { href: "/app/properties/leases", label: "Leases", icon: FileText },
-          { href: "/app/properties/rent-collection", label: "Rent", icon: Wallet },
-          { href: "/app/properties/maintenance", label: "Maintenance", icon: Workflow },
+          { href: "/app/real-estate/properties", label: "All properties", icon: Building, match: "exact", activeHrefs: ["/app/properties"] },
+          { href: "/app/real-estate/leases", label: "Leases", icon: FileText, activeHrefs: ["/app/properties/leases"] },
+          { href: "/app/real-estate/rent-collection", label: "Rent", icon: Wallet, activeHrefs: ["/app/properties/rent-collection"] },
+          { href: "/app/real-estate/maintenance", label: "Maintenance", icon: Workflow, activeHrefs: ["/app/properties/maintenance"] },
+          { href: "/app/real-estate/transactions", label: "Transactions", icon: Receipt, activeHrefs: ["/app/properties/transactions"] },
+          { href: "/app/real-estate/showings", label: "Showings", icon: CalendarClock, activeHrefs: ["/app/properties/showings"] },
         ],
       },
     ],
@@ -227,21 +243,64 @@ const SECTIONS: Section[] = [
       { href: "/app/templates", label: "Templates", icon: FileStack },
       { href: "/app/forms", label: "Forms", icon: FormInput },
       { href: "/app/documents", label: "Documents", icon: FileText },
-      { href: "/app/media-library", label: "Media Library", icon: ImageIcon },
+      { href: "/app/media", label: "Media Library", icon: ImageIcon, activeHrefs: ["/app/media-library"] },
     ],
   },
   {
     title: "Brand & Creative",
     items: [
-      { href: "/app/brand-studio", label: "Brand Studio", icon: Palette },
-      { href: "/app/creative-studio", label: "Creative Studio", icon: Wand2 },
+      {
+        href: "/app/brand-assets",
+        label: "Brand",
+        icon: Palette,
+        activeHrefs: ["/app/brand-studio", "/app/brand/assets"],
+        children: [
+          { href: "/app/brand-intelligence", label: "Intelligence", icon: Sparkles, activeHrefs: ["/app/brand-studio"] },
+          { href: "/app/brand-assets", label: "Assets", icon: ImageIcon, activeHrefs: ["/app/brand-studio"] },
+          { href: "/app/brand-scanner", label: "Scanner", icon: ScanLine, activeHrefs: ["/app/brand-studio"] },
+          { href: "/app/brand-guidelines", label: "Guidelines", icon: FileText, activeHrefs: ["/app/brand-studio"] },
+        ],
+      },
+      {
+        href: "/app/creative-projects",
+        label: "Creative",
+        icon: Wand2,
+        activeHrefs: ["/app/creative-studio", "/app/brand/creative-studio"],
+        children: [
+          { href: "/app/creative-projects", label: "Projects", icon: Wand2, activeHrefs: ["/app/creative-studio"] },
+          { href: "/app/poster-generator", label: "Poster Generator", icon: Palette, activeHrefs: ["/app/creative-studio"] },
+        ],
+      },
     ],
   },
   {
     title: "Growth",
     items: [
-      { href: "/app/campaigns", label: "Campaigns", icon: Megaphone },
-      { href: "/app/inbox", label: "Inbox", icon: Inbox },
+      {
+        href: "/app/campaigns",
+        label: "Campaigns",
+        icon: Megaphone,
+        children: [
+          { href: "/app/campaigns", label: "Campaigns", icon: Megaphone, match: "exact" },
+          { href: "/app/campaigns/builder", label: "Builder", icon: Wand2 },
+          { href: "/app/campaigns/analytics", label: "Analytics", icon: LineChart },
+        ],
+      },
+      {
+        href: "/app/messages",
+        label: "Messages",
+        icon: Inbox,
+        activeHrefs: ["/app/inbox"],
+        children: [
+          { href: "/app/messages/inbox", label: "Inbox", icon: Inbox, activeHrefs: ["/app/inbox"] },
+          { href: "/app/messages/team", label: "Team", icon: UsersRound },
+          { href: "/app/messages/clients", label: "Clients", icon: UserSquare2 },
+          { href: "/app/messages/leads", label: "Leads", icon: Target },
+          { href: "/app/messages/email", label: "Email", icon: Mail },
+          { href: "/app/messages/meta", label: "Meta", icon: MessageCircle },
+          { href: "/app/messages/whatsapp", label: "WhatsApp", icon: MessageCircle },
+        ],
+      },
       { href: "/app/ai", label: "AI Assistant", icon: Bot },
       {
         href: "/app/automations",
@@ -264,6 +323,9 @@ const SECTIONS: Section[] = [
         label: "Billing & Plan",
         icon: CreditCard,
         children: [
+          { href: "/app/billing/plan", label: "Plan", icon: CreditCard, activeHrefs: ["/app/billing"] },
+          { href: "/app/billing/usage", label: "Usage", icon: BarChart3, activeHrefs: ["/app/settings/ai/usage"] },
+          { href: "/app/billing/invoices", label: "Invoices", icon: Receipt, activeHrefs: ["/app/finance/invoices"] },
           { href: "/app/billing/add-ons", label: "AI Add-ons", icon: Sparkles },
         ],
       },
@@ -284,9 +346,11 @@ const SECTIONS: Section[] = [
 ];
 
 function isActive(item: Item, pathname: string): boolean {
-  if (item.match === "exact") return pathname === item.href;
-  if (item.href === "/app") return pathname === "/app";
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const paths = [item.href, ...(item.activeHrefs ?? [])];
+  if (item.match === "exact") return paths.some((path) => pathname === path);
+  return paths.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
 }
 
 interface SidebarProps {
@@ -308,27 +372,29 @@ export function Sidebar({
     <aside
       className={
         forceMobile
-          ? "flex h-screen w-[280px] shrink-0 flex-col bg-sidebar text-sidebar-text"
-          : "hidden h-screen w-[260px] shrink-0 flex-col bg-sidebar text-sidebar-text lg:flex"
+          ? "flex h-screen w-[288px] shrink-0 flex-col bg-sidebar text-sidebar-text"
+          : "hidden h-screen w-[288px] shrink-0 flex-col border-r border-white/10 bg-sidebar text-sidebar-text lg:flex"
       }
     >
-      <div className="flex items-center gap-2 px-5 pt-5 pb-3">
-        <img
+      <div className="flex items-center gap-3 px-5 pb-3 pt-5">
+        <Image
           src="/assets/brand/workvanta-favicon.png"
           alt="WorkVanta"
+          width={32}
+          height={32}
           className="h-8 w-8"
         />
         <div>
           <div className="text-base font-semibold leading-tight text-white">
             WorkVanta
           </div>
-          <div className="text-[11px] uppercase tracking-wider text-sidebar-muted">
-            Business Command Center
+          <div className="text-[11px] font-medium uppercase tracking-wider text-sidebar-muted">
+            Operations OS
           </div>
         </div>
       </div>
 
-      <div className="mx-4 mt-3 mb-4">
+      <div className="mx-4 mb-4 mt-3">
         {workspace ? (
           <WorkspaceSwitcher
             workspaces={workspaces.length > 0 ? workspaces : [workspace]}
@@ -341,10 +407,13 @@ export function Sidebar({
         )}
       </div>
 
-      <nav className="scroll-fade-mask flex-1 overflow-y-auto px-2 pb-4">
+      <nav
+        className="scroll-fade-mask flex-1 overflow-y-auto px-3 pb-4"
+        aria-label="Workspace navigation"
+      >
         {SECTIONS.map((section) => (
           <div key={section.title} className="mb-4">
-            <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
+            <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
               {section.title}
             </div>
             <ul className="space-y-0.5">
@@ -356,36 +425,45 @@ export function Sidebar({
                   hasChildren &&
                   item.children!.some((c) => isActive(c, pathname));
                 const showChildren = active || childActive;
+                const current = active || childActive;
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      aria-current={current ? "page" : undefined}
                       className={cn(
-                        "group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+                        "group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-white/30",
                         active
                           ? "bg-gradient-to-r from-brand-violet to-brand-blue text-white shadow-sm"
+                          : childActive
+                            ? "bg-white/10 text-white"
                           : "text-sidebar-text hover:bg-white/5"
                       )}
                     >
-                      <Icon className="h-4 w-4" />
-                      <span>{item.label}</span>
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
                     </Link>
                     {hasChildren && showChildren ? (
-                      <ul className="ml-3 mt-0.5 border-l border-white/10 pl-2">
+                      <ul className="ml-3 mt-1 space-y-0.5 border-l border-white/10 pl-2">
                         {item.children!.map((child) => {
+                          const ChildIcon = child.icon;
                           const childIsActive = isActive(child, pathname);
                           return (
                             <li key={child.href}>
                               <Link
                                 href={child.href}
+                                aria-current={
+                                  childIsActive ? "page" : undefined
+                                }
                                 className={cn(
-                                  "block rounded-md px-3 py-1.5 text-[13px] transition-colors",
+                                  "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors focus:outline-none focus:ring-2 focus:ring-white/25",
                                   childIsActive
                                     ? "bg-white/10 text-white"
                                     : "text-sidebar-muted hover:bg-white/5 hover:text-sidebar-text"
                                 )}
                               >
-                                {child.label}
+                                <ChildIcon className="h-3.5 w-3.5 shrink-0" />
+                                <span className="truncate">{child.label}</span>
                               </Link>
                             </li>
                           );
@@ -402,7 +480,7 @@ export function Sidebar({
 
       <Link
         href="/app/quick-create"
-        className="mx-4 mb-3 flex items-center justify-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white ring-1 ring-white/10 hover:bg-white/15"
+        className="mx-4 mb-3 flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-blue to-brand-violet px-3 py-2.5 text-sm font-semibold text-white shadow-sm ring-1 ring-white/10 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-white/30"
       >
         <Plus className="h-4 w-4" />
         Quick Create
@@ -410,7 +488,7 @@ export function Sidebar({
 
       <Link
         href="/app/profile"
-        className="mx-3 mb-3 flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2.5 ring-1 ring-white/10 hover:bg-white/10"
+        className="mx-3 mb-3 flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
       >
         <Avatar
           name={user.fullName ?? user.email}
