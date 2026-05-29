@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { SettingsSubnav } from "@/components/settings/settings-subnav";
 import { NotificationPreferencesPanel } from "@/components/shared/notification-preferences-panel";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -10,8 +10,7 @@ export default async function PreferencesPage() {
   await requireWorkspaceContext();
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Settings" subtitle="Your personal preferences." />
+    <DashboardShell title="Preferences" subtitle="Your personal notification and display settings.">
       <SettingsSubnav />
 
       <div className="max-w-3xl space-y-6">
@@ -36,6 +35,6 @@ export default async function PreferencesPage() {
           </Link>
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

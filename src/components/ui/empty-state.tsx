@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { AlertTriangle, Sparkles } from "lucide-react";
+import { AlertTriangle, Lock, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface EmptyStateProps {
@@ -25,7 +25,7 @@ export function EmptyState({
       )}
     >
       {icon ? (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50 text-brand-blue">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50 text-brand-blue ring-1 ring-blue-100">
           {icon}
         </div>
       ) : null}
@@ -104,6 +104,34 @@ export function UpgradeRequiredState({
           {action ? <div className="mt-3">{action}</div> : null}
         </div>
       </div>
+    </div>
+  );
+}
+
+export function PermissionDeniedBlock({
+  title = "Access restricted",
+  description = "You don't have permission to view this content. Contact your workspace owner to request access.",
+  action,
+  className,
+}: {
+  title?: string;
+  description?: string;
+  action?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center rounded-lg border border-dashed border-brand-border bg-white px-6 py-14 text-center",
+        className
+      )}
+    >
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 text-brand-muted ring-1 ring-slate-200">
+        <Lock className="h-5 w-5" />
+      </div>
+      <h3 className="text-base font-semibold text-brand-deep">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-brand-muted">{description}</p>
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }

@@ -67,6 +67,15 @@ export default async function LeadsPage() {
     {
       key: "name",
       header: "Name",
+      sortable: true,
+      sortValue: (l) => {
+        const c = Array.isArray(l.contacts) ? l.contacts[0] : l.contacts;
+        return c ? [c.first_name, c.last_name].filter(Boolean).join(" ") || c.email || "" : "";
+      },
+      searchValue: (l) => {
+        const c = Array.isArray(l.contacts) ? l.contacts[0] : l.contacts;
+        return [c?.first_name, c?.last_name, c?.email, c?.phone].filter(Boolean).join(" ");
+      },
       cell: (l) => {
         const c = Array.isArray(l.contacts) ? l.contacts[0] : l.contacts;
         return (
@@ -85,27 +94,43 @@ export default async function LeadsPage() {
         );
       },
     },
-    { key: "source", header: "Source", cell: (l) => l.source ?? "—" },
+    {
+      key: "source",
+      header: "Source",
+      sortable: true,
+      sortValue: (l) => l.source ?? "",
+      searchValue: (l) => l.source ?? "",
+      cell: (l) => l.source ?? "—",
+    },
     {
       key: "status",
       header: "Status",
+      sortable: true,
+      sortValue: (l) => l.status,
+      searchValue: (l) => l.status,
       cell: (l) => <StatusBadge status={l.status} />,
     },
     {
       key: "score",
       header: "Score",
+      sortable: true,
+      sortValue: (l) => l.score,
       cell: (l) => formatNumber(l.score),
       align: "right",
     },
     {
       key: "value",
       header: "Estimated value",
+      sortable: true,
+      sortValue: (l) => Number(l.estimated_value ?? 0),
       cell: (l) => formatCurrency(Number(l.estimated_value ?? 0)),
       align: "right",
     },
     {
       key: "created",
       header: "Created",
+      sortable: true,
+      sortValue: (l) => l.created_at,
       cell: (l) => new Date(l.created_at).toLocaleDateString(),
     },
   ];
@@ -160,6 +185,10 @@ export default async function LeadsPage() {
         columns={columns}
         rows={rows}
         getRowKey={(r) => r.id}
+        searchable
+        searchPlaceholder="Search leads by name, email, source…"
+        pageSize={25}
+        scope="leads"
         empty={
           <EmptyState
             icon={<Target className="h-5 w-5" />}

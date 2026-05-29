@@ -1,65 +1,94 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { PlatformBanner } from "@/components/cms/platform-banner";
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-white text-brand-ink">
+      <a href="#marketing-main" className="skip-link">
+        Skip to content
+      </a>
       <PlatformBanner visitorAudience="anonymous" />
-      <header className="sticky top-0 z-30 border-b border-brand-border bg-white/90 backdrop-blur">
-        <div className="container flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img
+      <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-white/95 shadow-[0_1px_0_rgba(15,23,42,0.04)] backdrop-blur-xl">
+        <div className="container flex h-16 items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-blue/30"
+          >
+            <Image
               src="/assets/brand/workvanta-logo.png"
               alt="WorkVanta"
+              width={150}
+              height={32}
               className="h-7 w-auto"
             />
           </Link>
-          <nav className="hidden items-center gap-7 text-sm text-brand-ink md:flex">
-            <Link href="/features" className="hover:text-brand-blue">
-              Features
-            </Link>
-            <Link href="/solutions" className="hover:text-brand-blue">
-              Solutions
-            </Link>
-            <Link href="/pricing" className="hover:text-brand-blue">
-              Pricing
-            </Link>
-            <Link href="/blog" className="hover:text-brand-blue">
-              Blog
-            </Link>
-            <Link href="/updates" className="hover:text-brand-blue">
-              Updates
-            </Link>
+          <nav
+            className="hidden items-center gap-1 text-sm font-medium text-slate-600 md:flex"
+            aria-label="Marketing navigation"
+          >
+            {[
+              { href: "/features", label: "Features" },
+              { href: "/solutions", label: "Solutions" },
+              { href: "/pricing", label: "Pricing" },
+              { href: "/security", label: "Security" },
+              { href: "/updates", label: "Updates" },
+            ].map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className="rounded-lg px-3 py-2 transition-colors hover:bg-slate-100 hover:text-brand-blue"
+              >
+                {label}
+              </Link>
+            ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <Link href="/login" className="btn-ghost h-9 px-3 text-sm">
+          <div className="flex shrink-0 items-center gap-2">
+            <Link href="/login" className="btn-ghost hidden h-9 px-3 text-sm sm:inline-flex">
               Sign in
             </Link>
-            <Link href="/signup" className="btn-primary h-9 px-3 text-sm">
-              Get started
+            <Link href="/contact" className="btn-secondary hidden h-9 px-3 text-sm lg:inline-flex">
+              Book demo
+            </Link>
+            <Link
+              href="/signup"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-blue to-brand-violet px-4 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-px hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-blue/30"
+            >
+              Start free
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
       </header>
-      <main className="flex-1">{children}</main>
-      <footer className="border-t border-brand-border bg-slate-50">
-        <div className="container grid gap-8 py-12 md:grid-cols-4">
+      <main id="marketing-main" className="flex-1">
+        {children}
+      </main>
+      <footer className="border-t border-slate-200/80 bg-slate-950 text-white">
+        <div className="container grid gap-8 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="space-y-3">
-            <img
+            <Image
               src="/assets/brand/workvanta-logo.png"
               alt="WorkVanta"
-              className="h-7 w-auto"
+              width={150}
+              height={32}
+              className="h-7 w-auto brightness-0 invert"
             />
-            <p className="text-sm text-brand-muted">
-              The all-in-one command center for service businesses.
+            <p className="max-w-xs text-sm leading-6 text-slate-300">
+              The operating system for service businesses that need CRM,
+              projects, SOPs, billing, and brand work in one place.
             </p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-200">
+              <ShieldCheck className="h-3.5 w-3.5 text-brand-cyan" />
+              Role-aware, RLS-backed workspaces
+            </div>
           </div>
           <div>
-            <div className="mb-3 text-sm font-semibold text-brand-deep">
+            <div className="mb-3 text-sm font-semibold text-white">
               Product
             </div>
-            <ul className="space-y-2 text-sm text-brand-muted">
+            <ul className="space-y-2 text-sm text-slate-300">
               <li>
                 <Link href="/features">Features</Link>
               </li>
@@ -75,10 +104,10 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             </ul>
           </div>
           <div>
-            <div className="mb-3 text-sm font-semibold text-brand-deep">
+            <div className="mb-3 text-sm font-semibold text-white">
               Company
             </div>
-            <ul className="space-y-2 text-sm text-brand-muted">
+            <ul className="space-y-2 text-sm text-slate-300">
               <li>
                 <Link href="/about">About</Link>
               </li>
@@ -91,10 +120,10 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             </ul>
           </div>
           <div>
-            <div className="mb-3 text-sm font-semibold text-brand-deep">
+            <div className="mb-3 text-sm font-semibold text-white">
               Legal
             </div>
-            <ul className="space-y-2 text-sm text-brand-muted">
+            <ul className="space-y-2 text-sm text-slate-300">
               <li>
                 <Link href="/terms">Terms</Link>
               </li>
@@ -107,7 +136,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             </ul>
           </div>
         </div>
-        <div className="border-t border-brand-border py-5 text-center text-xs text-brand-muted">
+        <div className="border-t border-white/10 py-5 text-center text-xs text-slate-400">
           © {new Date().getFullYear()} WorkVanta. All rights reserved.
         </div>
       </footer>

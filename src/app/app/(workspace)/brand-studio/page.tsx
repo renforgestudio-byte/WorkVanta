@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Palette, Image as ImageIcon, ScanLine } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, SetupRequiredState } from "@/components/ui/empty-state";
 import { BrandScanDrawer } from "@/components/create/brand-scan-drawer";
@@ -17,24 +17,19 @@ export default async function BrandStudioPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Brand Studio"
-        subtitle="Your brand identity lives here — colors, voice, and assets."
-        actions={
-          <Link
-            href="/app/brand-studio?create=brand-scan"
-            className={
-              aiReady
-                ? "btn-primary h-9 px-4 text-sm"
-                : "btn-secondary h-9 px-4 text-sm"
-            }
-          >
-            <ScanLine className="h-4 w-4" />
-            Scan brand
-          </Link>
-        }
-      />
+    <DashboardShell
+      title="Brand Studio"
+      subtitle="Your brand identity — colors, voice, and assets."
+      actions={
+        <Link
+          href="/app/brand-studio?create=brand-scan"
+          className={aiReady ? "btn-primary h-9 px-4 text-sm" : "btn-secondary h-9 px-4 text-sm"}
+        >
+          <ScanLine className="h-4 w-4" />
+          Scan brand
+        </Link>
+      }
+    >
 
       {!aiReady ? (
         <SetupRequiredState
@@ -140,7 +135,7 @@ export default async function BrandStudioPage() {
       </div>
 
       <BrandScanDrawer aiReady={aiReady} />
-    </div>
+    </DashboardShell>
   );
 }
 

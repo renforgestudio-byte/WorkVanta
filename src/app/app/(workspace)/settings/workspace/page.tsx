@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { SettingsSubnav } from "@/components/settings/settings-subnav";
 import { Field, Select } from "@/components/ui/form-field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -22,8 +22,7 @@ export default async function WorkspaceSettingsPage() {
   const canEdit = hasPermission(ctx.role, "workspace.update");
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Settings" subtitle="Workspace name, branding, and industry." />
+    <DashboardShell title="Workspace" subtitle="Name, branding, and industry settings.">
       <SettingsSubnav />
       {!canEdit ? (
         <PermissionDeniedState description="Only workspace owners and admins can edit workspace settings." />
@@ -57,6 +56,6 @@ export default async function WorkspaceSettingsPage() {
           </form>
         </div>
       )}
-    </div>
+    </DashboardShell>
   );
 }

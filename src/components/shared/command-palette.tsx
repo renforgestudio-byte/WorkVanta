@@ -390,11 +390,13 @@ export function CommandPaletteTrigger() {
     <button
       type="button"
       onClick={openCommandPalette}
-      className="group flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-brand-border bg-slate-50 px-3 text-sm text-brand-muted transition hover:bg-white"
+      className="group flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-brand-border bg-slate-50 px-0 text-sm text-brand-muted shadow-sm transition hover:border-brand-blue/40 hover:bg-white sm:w-full sm:max-w-md sm:justify-start sm:px-3"
       aria-label="Open command palette"
     >
       <Search className="h-4 w-4" />
-      <span className="flex-1 text-left">Search WorkVanta…</span>
+      <span className="hidden flex-1 truncate text-left sm:block">
+        Search WorkVanta…
+      </span>
       <kbd className="hidden rounded border border-brand-border bg-white px-1.5 py-0.5 text-[10px] sm:inline">
         ⌘K
       </kbd>

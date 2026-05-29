@@ -54,7 +54,12 @@ import {
   FlaskConical,
   LifeBuoy,
   ScanLine,
-  Link as LinkIcon,
+  Package,
+  Star,
+  Sliders,
+  Truck,
+  ShoppingCart,
+  Pill,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/lib/supabase/types";
@@ -159,12 +164,17 @@ const SECTIONS: Section[] = [
         icon: Building,
         activeHrefs: ["/app/properties"],
         children: [
-          { href: "/app/real-estate/properties", label: "All properties", icon: Building, match: "exact", activeHrefs: ["/app/properties"] },
+          { href: "/app/real-estate/properties", label: "All Properties", icon: Building, match: "exact", activeHrefs: ["/app/properties"] },
+          { href: "/app/real-estate/units", label: "Units", icon: Building2, activeHrefs: ["/app/properties/units"] },
+          { href: "/app/real-estate/tenants", label: "Tenants", icon: Users, activeHrefs: ["/app/properties/tenants"] },
           { href: "/app/real-estate/leases", label: "Leases", icon: FileText, activeHrefs: ["/app/properties/leases"] },
           { href: "/app/real-estate/rent-collection", label: "Rent", icon: Wallet, activeHrefs: ["/app/properties/rent-collection"] },
           { href: "/app/real-estate/maintenance", label: "Maintenance", icon: Workflow, activeHrefs: ["/app/properties/maintenance"] },
           { href: "/app/real-estate/transactions", label: "Transactions", icon: Receipt, activeHrefs: ["/app/properties/transactions"] },
           { href: "/app/real-estate/showings", label: "Showings", icon: CalendarClock, activeHrefs: ["/app/properties/showings"] },
+          { href: "/app/real-estate/listings", label: "Listings", icon: FileStack },
+          { href: "/app/real-estate/portfolio", label: "Portfolio", icon: BarChart3 },
+          { href: "/app/real-estate/commissions", label: "Commissions", icon: Star },
         ],
       },
     ],
@@ -178,9 +188,11 @@ const SECTIONS: Section[] = [
         icon: Receipt,
         children: [
           { href: "/app/finance/invoices", label: "Invoices", icon: Receipt },
-          { href: "/app/finance/expenses", label: "Expenses", icon: CreditCard },
           { href: "/app/finance/payments", label: "Payments", icon: Wallet },
-          { href: "/app/finance/owner-statements", label: "Owner statements", icon: BarChart3 },
+          { href: "/app/finance/expense-reports", label: "Expense Reports", icon: CreditCard },
+          { href: "/app/finance/payroll", label: "Payroll", icon: UsersRound },
+          { href: "/app/finance/claims", label: "Claims", icon: ClipboardList },
+          { href: "/app/finance/owner-statements", label: "Owner Statements", icon: BarChart3 },
         ],
       },
     ],
@@ -194,8 +206,17 @@ const SECTIONS: Section[] = [
         icon: Hammer,
         children: [
           { href: "/app/field-service/projects", label: "Projects", icon: Hammer },
-          { href: "/app/field-service/work-orders", label: "Work orders", icon: ListTodo },
+          { href: "/app/field-service/work-orders", label: "Work Orders", icon: ListTodo },
+          { href: "/app/field-service/field-jobs", label: "Field Jobs", icon: Briefcase },
+          { href: "/app/field-service/scheduling", label: "Scheduling", icon: CalendarDays },
           { href: "/app/field-service/estimates", label: "Estimates", icon: FileText },
+          { href: "/app/field-service/proposals", label: "Proposals", icon: FileText },
+          { href: "/app/field-service/quotes", label: "Quotes", icon: FileText },
+          { href: "/app/field-service/contracts", label: "Contracts", icon: FileStack },
+          { href: "/app/field-service/inspections", label: "Inspections", icon: CheckSquare },
+          { href: "/app/field-service/purchase-orders", label: "Purchase Orders", icon: ShoppingCart },
+          { href: "/app/field-service/logistics", label: "Logistics", icon: Truck },
+          { href: "/app/field-service/assets", label: "Assets", icon: Package },
           { href: "/app/field-service/vendors", label: "Vendors", icon: Building2 },
           { href: "/app/field-service/inventory", label: "Inventory", icon: FileStack },
         ],
@@ -211,9 +232,15 @@ const SECTIONS: Section[] = [
         icon: Store,
         children: [
           { href: "/app/local-business/bookings", label: "Bookings", icon: CalendarClock },
-          { href: "/app/local-business/reviews", label: "Reviews", icon: Sparkles },
+          { href: "/app/local-business/messaging", label: "Messaging", icon: MessageCircle },
+          { href: "/app/local-business/reviews", label: "Reviews", icon: Star },
           { href: "/app/local-business/feedback", label: "Feedback", icon: Megaphone },
-          { href: "/app/local-business/service-requests", label: "Service requests", icon: LifeBuoy },
+          { href: "/app/local-business/surveys", label: "Surveys", icon: ClipboardList },
+          { href: "/app/local-business/csat", label: "CSAT", icon: Sparkles },
+          { href: "/app/local-business/nps", label: "NPS", icon: LineChart },
+          { href: "/app/local-business/forms", label: "Forms", icon: FormInput },
+          { href: "/app/local-business/form-submissions", label: "Submissions", icon: FileStack },
+          { href: "/app/local-business/service-requests", label: "Service Requests", icon: LifeBuoy },
         ],
       },
     ],
@@ -229,8 +256,13 @@ const SECTIONS: Section[] = [
           { href: "/app/healthcare/patients", label: "Patients", icon: Users },
           { href: "/app/healthcare/appointments", label: "Appointments", icon: CalendarClock },
           { href: "/app/healthcare/encounters", label: "Encounters", icon: Stethoscope },
-          { href: "/app/healthcare/care-plans", label: "Care plans", icon: ClipboardList },
-          { href: "/app/healthcare/lab-results", label: "Lab results", icon: FlaskConical },
+          { href: "/app/healthcare/care-plans", label: "Care Plans", icon: ClipboardList },
+          { href: "/app/healthcare/lab-results", label: "Lab Results", icon: FlaskConical },
+          { href: "/app/healthcare/pharmacy", label: "Pharmacy", icon: Pill },
+          { href: "/app/healthcare/clinical-billing", label: "Clinical Billing", icon: Receipt },
+          { href: "/app/healthcare/messages", label: "Messages", icon: MessageCircle },
+          { href: "/app/healthcare/caregiver-scheduling", label: "Caregiver Scheduling", icon: CalendarDays },
+          { href: "/app/healthcare/visit-verification", label: "Visit Verification", icon: CheckSquare },
           { href: "/app/healthcare/providers", label: "Providers", icon: HeartPulse },
         ],
       },
@@ -317,7 +349,7 @@ const SECTIONS: Section[] = [
   {
     title: "Admin",
     items: [
-      { href: "/app/integrations", label: "Integrations", icon: Plug2 },
+      { href: "/app/integrations", label: "Integrations", icon: Plug2, activeHrefs: ["/app/settings/integrations"] },
       {
         href: "/app/billing",
         label: "Billing & Plan",
@@ -325,7 +357,7 @@ const SECTIONS: Section[] = [
         children: [
           { href: "/app/billing/plan", label: "Plan", icon: CreditCard, activeHrefs: ["/app/billing"] },
           { href: "/app/billing/usage", label: "Usage", icon: BarChart3, activeHrefs: ["/app/settings/ai/usage"] },
-          { href: "/app/billing/invoices", label: "Invoices", icon: Receipt, activeHrefs: ["/app/finance/invoices"] },
+          { href: "/app/billing/invoices", label: "Invoices", icon: Receipt },
           { href: "/app/billing/add-ons", label: "AI Add-ons", icon: Sparkles },
         ],
       },
@@ -335,12 +367,26 @@ const SECTIONS: Section[] = [
         icon: Settings,
         match: "exact",
         children: [
+          { href: "/app/settings/workspace", label: "Workspace", icon: Building2 },
           { href: "/app/settings/team", label: "Users & Roles", icon: UsersRound },
+          { href: "/app/settings/preferences", label: "Preferences", icon: Sliders },
+          { href: "/app/settings/security", label: "Security", icon: Shield },
+          { href: "/app/settings/audit-logs", label: "Audit Logs", icon: Activity },
+          { href: "/app/settings/integrations", label: "Integrations", icon: Plug2 },
           { href: "/app/settings/ai-provider", label: "AI Provider", icon: Sparkles },
+          { href: "/app/settings/ai/usage", label: "AI Usage", icon: BarChart3 },
         ],
       },
-      { href: "/app/profile", label: "Profile", icon: UserCog, match: "exact" },
-      { href: "/app/profile/security", label: "Security", icon: Shield },
+      {
+        href: "/app/profile",
+        label: "Profile",
+        icon: UserCog,
+        match: "exact",
+        children: [
+          { href: "/app/profile", label: "My Profile", icon: UserCog, match: "exact" },
+          { href: "/app/profile/security", label: "Security", icon: Shield },
+        ],
+      },
     ],
   },
 ];
@@ -389,7 +435,7 @@ export function Sidebar({
             WorkVanta
           </div>
           <div className="text-[11px] font-medium uppercase tracking-wider text-sidebar-muted">
-            Operations OS
+            Business Command Center
           </div>
         </div>
       </div>

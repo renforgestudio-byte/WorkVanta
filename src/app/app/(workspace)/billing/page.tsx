@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CreditCard } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { MetricCard } from "@/components/ui/metric-card";
 import { Badge } from "@/components/ui/badge";
@@ -64,21 +64,17 @@ export default async function BillingPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Billing & Plan"
-        subtitle="Manage your subscription, payment method, and usage."
-        actions={
-          stripeReady ? (
-            <Link
-              href="/api/billing/portal"
-              className="btn-primary h-9 px-4 text-sm"
-            >
-              Manage subscription
-            </Link>
-          ) : null
-        }
-      />
+    <DashboardShell
+      title="Billing & Plan"
+      subtitle="Manage your subscription, payment method, and usage."
+      actions={
+        stripeReady ? (
+          <Link href="/api/billing/portal" className="btn-primary h-9 px-4 text-sm">
+            Manage subscription
+          </Link>
+        ) : null
+      }
+    >
 
       {!stripeReady ? (
         <SetupRequiredState
@@ -155,6 +151,6 @@ export default async function BillingPage() {
           />
         </CardBody>
       </Card>
-    </div>
+    </DashboardShell>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Wand2, ImageIcon } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { EmptyState, SetupRequiredState } from "@/components/ui/empty-state";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
@@ -20,20 +20,15 @@ export default async function CreativeStudioPage() {
   const rows = (await listCreativeProjects(ctx.workspace.id)) as Project[];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Creative Studio"
-        subtitle="Generate on-brand social posts, flyers, and ad creative."
-        actions={
-          <Link
-            href="/app/quick-create?type=creative"
-            className="btn-primary h-9 px-4 text-sm"
-          >
-            New project
-          </Link>
-        }
-      />
-
+    <DashboardShell
+      title="Creative Studio"
+      subtitle="Generate on-brand social posts, flyers, and ad creative."
+      actions={
+        <Link href="/app/quick-create?type=creative" className="btn-primary h-9 px-4 text-sm">
+          New project
+        </Link>
+      }
+    >
       <SetupRequiredState
         title="AI image generation not connected"
         description="Connect Canva, Adobe Express, or OpenAI to enable creative automation. Until then, projects can still be created and managed manually."
@@ -46,10 +41,7 @@ export default async function CreativeStudioPage() {
           title="No creative projects yet"
           description="Start a project from your brand profile, a template, or upload assets to remix."
           action={
-            <Link
-              href="/app/quick-create?type=creative"
-              className="btn-primary"
-            >
+            <Link href="/app/quick-create?type=creative" className="btn-primary">
               Start project
             </Link>
           }
@@ -82,6 +74,6 @@ export default async function CreativeStudioPage() {
           ))}
         </div>
       )}
-    </div>
+    </DashboardShell>
   );
 }

@@ -21,7 +21,7 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   return (
-    <div>
+    <div className="space-y-1">
       <PageHeader
         eyebrow={eyebrow}
         title={title}
@@ -31,12 +31,12 @@ export function DashboardShell({
       />
 
       {right ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">{children}</div>
-          <aside className="space-y-6 lg:col-span-1">{right}</aside>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-5">{children}</div>
+          <aside className="space-y-5 xl:sticky xl:top-24 xl:self-start">{right}</aside>
         </div>
       ) : (
-        <div className="space-y-6">{children}</div>
+        <div className="space-y-5">{children}</div>
       )}
     </div>
   );

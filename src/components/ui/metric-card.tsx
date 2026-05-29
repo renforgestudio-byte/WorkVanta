@@ -23,7 +23,7 @@ export function MetricCard({
   return (
     <div
       className={cn(
-        "kpi-card relative overflow-hidden transition hover:-translate-y-0.5 hover:shadow-elevated",
+        "kpi-card relative overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-brand-blue/35 hover:shadow-elevated",
         className
       )}
     >
@@ -42,7 +42,7 @@ export function MetricCard({
           </span>
         ) : null}
       </div>
-      <div className="text-[26px] font-semibold leading-none tracking-tight text-brand-deep">
+      <div className="text-2xl font-semibold leading-tight tracking-tight text-brand-deep">
         {value}
       </div>
       {delta || hint ? (

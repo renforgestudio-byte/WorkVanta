@@ -1,9 +1,5 @@
-"use client";
-
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
-import { useSavedViews } from "@/lib/hooks/useSavedViews";
 
 export interface Column<T> {
   key: string;
@@ -11,12 +7,15 @@ export interface Column<T> {
   cell: (row: T) => ReactNode;
   className?: string;
   align?: "left" | "right" | "center";
+  sortable?: boolean;
+  sortValue?: (row: T) => string | number | null | undefined;
+  searchValue?: (row: T) => string;
 }
 
 interface SavedView {
   id: string;
   name: string;
-  columns: string[];
+  columns?: string[];
   config?: Record<string, unknown> | null;
 }
 
@@ -26,14 +25,24 @@ interface DataTableProps<T> {
   empty?: ReactNode;
   getRowKey?: (row: T) => string;
   className?: string;
-  /** Optional list of column keys to show initially */
   initialVisibleColumns?: string[];
-  /** Optional saved views metadata (UI-only) */
   savedViews?: SavedView[];
-  /** Optional scope identifier for saved views (e.g. 'clients', 'leads') */
   scope?: string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  pageSize?: number;
+  toolbarActions?: ReactNode;
 }
 
+/**
+ * Server-safe table for dashboard pages.
+ *
+ * Most WorkVanta pages define columns with render functions so cells can use
+ * links, badges, forms, and server-rendered UI. That means this component must
+ * stay a Server Component. Client-side table behavior should live in a separate
+ * serializable client component instead of receiving functions across the RSC
+ * boundary.
+ */
 export function DataTable<T>({
   columns,
   rows,
@@ -43,17 +52,31 @@ export function DataTable<T>({
   initialVisibleColumns,
   savedViews,
   scope,
+  searchable,
+  searchPlaceholder = "Search",
+  pageSize,
+  toolbarActions,
 }: DataTableProps<T>) {
-  const colKeys = useMemo(() => columns.map((c) => c.key), [columns]);
-  const [visibleCols, setVisibleCols] = useState<string[] | null>(
-    initialVisibleColumns ? initialVisibleColumns : null
-  );
-  const [showColumnMenu, setShowColumnMenu] = useState(false);
-  const savedHook = useSavedViews(scope ?? columns[0]?.key ?? "default");
-  const { views: remoteViews, createView: createSavedView } = savedHook;
+  const visibleColumns =
+    initialVisibleColumns && initialVisibleColumns.length > 0
+      ? columns.filter((column) => initialVisibleColumns.includes(column.key))
+      : columns;
+  const tableRows = pageSize ? rows.slice(0, pageSize) : rows;
+  const hasToolbar =
+    searchable || toolbarActions || savedViews?.length || scope || pageSize;
+
   if (rows.length === 0) {
     return (
       <div className={cn("card overflow-hidden", className)}>
+        {hasToolbar ? (
+          <DataTableToolbar
+            rowCount={rows.length}
+            searchable={searchable}
+            searchPlaceholder={searchPlaceholder}
+            toolbarActions={toolbarActions}
+            savedViews={savedViews}
+          />
+        ) : null}
         <div className="bg-white">
           {empty ?? (
             <div className="px-6 py-10 text-center text-sm text-brand-muted">
@@ -65,138 +88,124 @@ export function DataTable<T>({
     );
   }
 
-  const effectiveColumns =
-    visibleCols && visibleCols.length > 0
-      ? columns.filter((c) => visibleCols.includes(c.key))
-      : columns;
-
   return (
     <div className={cn("card overflow-hidden", className)}>
-      <div className="flex items-center justify-between gap-2 border-b bg-white px-4 py-3">
-        <div className="flex items-center gap-2 text-sm text-brand-muted">{rows.length} rows</div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowColumnMenu((s) => !s)}
-              className="btn-ghost btn-xs btn"
-            >
-              Columns
-            </button>
-            {showColumnMenu ? (
-              <div className="absolute right-0 z-20 mt-2 w-48 rounded-md border bg-white p-2 shadow">
-                {columns.map((c) => {
-                  const checked = visibleCols ? visibleCols.includes(c.key) : true;
-                  return (
-                    <label key={c.key} className="flex items-center gap-2 px-2 py-1 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setVisibleCols((v) => (v ? Array.from(new Set([...v, c.key])) : [c.key]));
-                          } else {
-                            setVisibleCols((v) => (v ? v.filter((k) => k !== c.key) : []));
-                          }
-                        }}
-                      />
-                      <span>{typeof c.header === "string" ? c.header : c.key}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="relative">
-            <select
-              className="input-xs"
-              onChange={(e) => {
-                const id = e.target.value;
-                const view = (savedViews ?? remoteViews)?.find((v) => v.id === id);
-                if (view) setVisibleCols((v) => (view as any)?.config?.visibleColumns ?? (view as any)?.columns ?? colKeys);
-              }}
-            >
-              <option value="">Saved views</option>
-              {(savedViews ?? remoteViews)?.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            className="btn-ghost btn-xs btn"
-            onClick={async () => {
-              try {
-                const name = window.prompt("Name this view");
-                if (!name) return;
-                const payload = {
-                  scope: scope ?? columns[0]?.key ?? "default",
-                  name,
-                  description: null,
-                  config: { visibleColumns: visibleCols ?? colKeys },
-                } as const;
-                const id = await createSavedView(payload as any);
-                // apply immediately and refresh remote list
-                setVisibleCols(payload.config.visibleColumns as string[]);
-                try {
-                  await savedHook.refresh();
-                } catch {
-                  // ignore — we already applied the view locally
-                }
-              } catch (e) {
-                console.error(e);
-                alert(String(e));
-              }
-            }}
-          >
-            Save view
-          </button>
-        </div>
-      </div>
+      {hasToolbar ? (
+        <DataTableToolbar
+          rowCount={rows.length}
+          visibleCount={tableRows.length}
+          searchable={searchable}
+          searchPlaceholder={searchPlaceholder}
+          toolbarActions={toolbarActions}
+          savedViews={savedViews}
+        />
+      ) : null}
       <div className="overflow-x-auto">
         <table className="data-table">
           <thead>
             <tr>
-              {effectiveColumns.map((c) => (
+              {visibleColumns.map((column) => (
                 <th
-                  key={c.key}
+                  key={column.key}
                   className={cn(
-                    c.align === "right" && "text-right",
-                    c.align === "center" && "text-center",
-                    c.className
+                    column.align === "right" && "text-right",
+                    column.align === "center" && "text-center",
+                    column.className
                   )}
                 >
-                  {c.header}
+                  {column.header}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, idx) => (
+            {tableRows.map((row, idx) => (
               <tr
                 key={getRowKey ? getRowKey(row) : idx}
                 className="transition-colors hover:bg-slate-50/80"
               >
-                {effectiveColumns.map((c) => (
+                {visibleColumns.map((column) => (
                   <td
-                    key={c.key}
+                    key={column.key}
                     className={cn(
-                      c.align === "right" && "text-right",
-                      c.align === "center" && "text-center",
-                      c.className
+                      column.align === "right" && "text-right",
+                      column.align === "center" && "text-center",
+                      column.className
                     )}
                   >
-                    {c.cell(row)}
+                    {column.cell(row)}
                   </td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
+      {pageSize && rows.length > pageSize ? (
+        <div className="flex items-center justify-between border-t border-brand-border bg-white px-4 py-3">
+          <span className="text-xs text-brand-muted">
+            Showing {tableRows.length} of {rows.length} rows
+          </span>
+          <span className="text-xs text-brand-muted">
+            Use page filters to narrow results
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function DataTableToolbar({
+  rowCount,
+  visibleCount,
+  searchable,
+  searchPlaceholder,
+  toolbarActions,
+  savedViews,
+}: {
+  rowCount: number;
+  visibleCount?: number;
+  searchable?: boolean;
+  searchPlaceholder: string;
+  toolbarActions?: ReactNode;
+  savedViews?: SavedView[];
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-brand-border bg-white px-4 py-3">
+      {searchable ? (
+        <div className="relative min-w-0 flex-1">
+          <input
+            type="search"
+            placeholder={searchPlaceholder}
+            className="h-9 w-full max-w-xs rounded-lg border border-brand-border bg-slate-50 px-3 text-sm text-brand-ink placeholder:text-slate-400"
+            disabled
+            aria-label={searchPlaceholder}
+          />
+        </div>
+      ) : (
+        <div className="flex-1 text-sm text-brand-muted">
+          {visibleCount ?? rowCount} rows
+        </div>
+      )}
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {savedViews?.length ? (
+          <select
+            className="h-9 rounded-lg border border-brand-border bg-white px-2 text-xs text-brand-ink"
+            disabled
+            aria-label="Saved views"
+          >
+            <option>Views</option>
+            {savedViews.map((view) => (
+              <option key={view.id}>{view.name}</option>
+            ))}
+          </select>
+        ) : null}
+        {toolbarActions}
+        <span className="text-xs text-brand-muted">
+          {visibleCount && visibleCount !== rowCount
+            ? `${visibleCount} / ${rowCount}`
+            : `${rowCount}`}
+        </span>
       </div>
     </div>
   );

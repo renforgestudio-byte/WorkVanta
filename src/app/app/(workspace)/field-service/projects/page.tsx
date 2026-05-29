@@ -1,5 +1,5 @@
 import { Hammer } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -36,8 +36,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     { key: "due_date", header: "Due", cell: (r) => (r.due_date ? new Date(r.due_date).toLocaleDateString() : "—") },
   ];
   return (
-    <div className="space-y-6">
-      <PageHeader title="Projects" subtitle="Field service and construction projects." actions={<a href="?new=1" className="btn-primary h-9 px-3 text-sm">New project</a>} />
+    <DashboardShell title="Projects" subtitle="Field service and construction projects." actions={<a href="?new=1" className="btn-primary h-9 px-3 text-sm">New project</a>}>
       {rows.length === 0 ? (
         <EmptyState icon={<Hammer className="h-5 w-5" />} title="No projects yet" description="Create a project to track work orders, estimates, and progress." />
       ) : (
@@ -53,6 +52,6 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           <Field name="due_date" label="Due date" type="date" />
         </AdminForm>
       </AdminDrawer>
-    </div>
+    </DashboardShell>
   );
 }

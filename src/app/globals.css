@@ -16,7 +16,8 @@
   }
 
   html, body {
-    background: rgb(var(--background));
+    background:
+      linear-gradient(180deg, rgba(248,250,252,1) 0%, rgba(255,255,255,1) 42%, rgba(248,250,252,1) 100%);
     color: rgb(var(--ink));
     font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
       Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -32,11 +33,16 @@
     color: inherit;
     text-decoration: none;
   }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand-blue));
+    outline-offset: 3px;
+  }
 }
 
 @layer components {
   .card {
-    @apply rounded-lg border border-brand-border bg-white shadow-card;
+    @apply rounded-lg border border-slate-200/80 bg-white shadow-card;
   }
 
   .kpi-card {
@@ -60,28 +66,62 @@
   }
 
   .input {
-    @apply w-full rounded-lg border border-brand-border bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20;
+    @apply w-full rounded-lg border border-brand-border bg-white px-3 py-2 text-sm placeholder:text-slate-400 transition focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition duration-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-gradient-to-r from-brand-blue to-brand-violet text-white hover:opacity-95 shadow-sm;
+    @apply btn bg-gradient-to-r from-brand-blue to-brand-violet text-white shadow-sm hover:-translate-y-px hover:shadow-elevated;
   }
 
   .btn-secondary {
-    @apply btn border border-brand-border bg-white text-brand-ink hover:bg-slate-50;
+    @apply btn border border-brand-border bg-white text-brand-ink shadow-sm hover:-translate-y-px hover:border-brand-blue/40 hover:bg-slate-50;
   }
 
   .btn-ghost {
     @apply btn text-brand-ink hover:bg-slate-100;
+  }
+
+  .section-eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand-blue;
+  }
+
+  .surface-panel {
+    @apply rounded-lg border border-slate-200/80 bg-white shadow-card;
+  }
+
+  .dashboard-band {
+    @apply rounded-lg border border-white/10 bg-brand-navy text-white shadow-elevated;
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-deep focus:shadow-elevated;
   }
 }
 
 @layer utilities {
   .scroll-fade-mask {
     mask-image: linear-gradient(180deg, rgba(0,0,0,1) 92%, rgba(0,0,0,0));
+  }
+
+  .text-gradient-brand {
+    background: linear-gradient(135deg, #38BDF8, #818CF8, #C084FC);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-blue {
+    background: linear-gradient(135deg, #2563EB, #7C3AED);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .shadow-glow-blue {
+    box-shadow: 0 0 40px -8px rgba(37, 99, 235, 0.35);
   }
 }

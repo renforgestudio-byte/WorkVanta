@@ -8,7 +8,24 @@ import { createServerClient } from "@/lib/supabase/server";
 
 export async function getDashboardStats(workspaceId: string) {
   const supabase = await createServerClient();
-  const [contacts, deals, tasks, openLeads, activities] = await Promise.all([
+
+  const [
+    contacts,
+    deals,
+    tasks,
+    leads,
+    meetings,
+    activities,
+    clients,
+    sopInstances,
+    brandProfile,
+    brandAssets,
+    integrations,
+    integrationConnections,
+    integrationAccounts,
+    pipelines,
+    campaigns,
+  ] = await Promise.all([
     supabase
       .from("contacts")
       .select("id", { count: "exact", head: true })
@@ -16,28 +33,117 @@ export async function getDashboardStats(workspaceId: string) {
       .is("deleted_at", null),
     supabase
       .from("deals")
-      .select("value,status", { count: "exact" })
+      .select("id,title,value,status,stage_id,expected_close_date", {
+        count: "exact",
+      })
       .eq("workspace_id", workspaceId)
       .is("deleted_at", null),
     supabase
       .from("tasks")
-      .select("id,status,due_date", { count: "exact" })
+      .select(
+        "id,title,status,priority,project,due_date,created_at,profiles:assignee_id(full_name,email,avatar_url),clients:related_client_id(name)",
+        { count: "exact" }
+      )
       .eq("workspace_id", workspaceId)
       .is("deleted_at", null),
     supabase
       .from("leads")
-      .select("id", { count: "exact", head: true })
+      .select(
+        "id,source,status,score,estimated_value,created_at,contacts:contact_id(first_name,last_name,email,phone)"
+      )
       .eq("workspace_id", workspaceId)
-      .in("status", ["new", "contacted", "qualified"]),
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(200),
+    supabase
+      .from("meetings")
+      .select("id,title,scheduled_at,duration_minutes,meeting_url")
+      .eq("workspace_id", workspaceId)
+      .is("deleted_at", null)
+      .gte("scheduled_at", new Date().toISOString())
+      .order("scheduled_at", { ascending: true })
+      .limit(12),
     supabase
       .from("activity_logs")
-      .select("id,actor_id,entity_type,entity_id,action,created_at,metadata")
+      .select(
+        "id,actor_id,entity_type,entity_id,action,created_at,metadata,profiles:actor_id(full_name,email,avatar_url)"
+      )
       .eq("workspace_id", workspaceId)
       .order("created_at", { ascending: false })
       .limit(8),
+    supabase
+      .from("clients")
+      .select(
+        "id,name,status,health,account_value,renewal_date,created_at,companies:company_id(name),contacts:primary_contact_id(first_name,last_name,email,phone,title)"
+      )
+      .eq("workspace_id", workspaceId)
+      .is("deleted_at", null)
+      .order("account_value", { ascending: false })
+      .limit(12),
+    supabase
+      .from("sop_instances")
+      .select(
+        "id,status,completed_at,sops:sop_id(title,category),sop_instance_steps(completed)"
+      )
+      .eq("workspace_id", workspaceId),
+    supabase
+      .from("brand_profiles")
+      .select(
+        "brand_name,tagline,voice,tone,primary_color,secondary_color,accent_color,primary_font,secondary_font,last_scanned_at"
+      )
+      .eq("workspace_id", workspaceId)
+      .maybeSingle(),
+    supabase
+      .from("brand_assets")
+      .select("id,asset_type,primary_logo")
+      .eq("workspace_id", workspaceId)
+      .limit(60),
+    supabase
+      .from("integrations")
+      .select("id,provider,name,category,description,logo_url,oauth_required,status")
+      .order("name", { ascending: true }),
+    supabase
+      .from("integration_connections")
+      .select(
+        "id,integration_id,status,external_account_label,last_sync_at,last_error,connected_at"
+      )
+      .eq("workspace_id", workspaceId),
+    supabase
+      .from("integration_accounts")
+      .select(
+        "id,provider,external_account_label,external_account_email,status,last_synced_at,last_error"
+      )
+      .eq("workspace_id", workspaceId),
+    supabase
+      .from("pipelines")
+      .select("id,name,is_default")
+      .eq("workspace_id", workspaceId)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("campaigns")
+      .select("id,name,status,metrics,launched_at,scheduled_at")
+      .eq("workspace_id", workspaceId)
+      .is("deleted_at", null)
+      .limit(80),
   ]);
 
-  const dealRows = (deals.data ?? []) as { value: number | null; status: string }[];
+  const pipeline = pipelines.data?.find((p) => p.is_default) ?? pipelines.data?.[0];
+  const { data: stages } = pipeline
+    ? await supabase
+        .from("pipeline_stages")
+        .select("id,name,position,win_probability,color")
+        .eq("pipeline_id", pipeline.id)
+        .order("position", { ascending: true })
+    : { data: [] };
+
+  const dealRows = (deals.data ?? []) as {
+    id: string;
+    title: string;
+    value: number | string | null;
+    status: string;
+    stage_id: string | null;
+    expected_close_date: string | null;
+  }[];
   const openDealValue = dealRows
     .filter((d) => d.status === "open")
     .reduce((s, d) => s + Number(d.value ?? 0), 0);
@@ -47,8 +153,17 @@ export async function getDashboardStats(workspaceId: string) {
 
   const taskRows = (tasks.data ?? []) as {
     id: string;
+    title: string;
     status: string;
+    priority: string;
+    project: string | null;
     due_date: string | null;
+    created_at: string;
+    profiles:
+      | { full_name: string | null; email: string | null; avatar_url: string | null }
+      | { full_name: string | null; email: string | null; avatar_url: string | null }[]
+      | null;
+    clients: { name: string | null } | { name: string | null }[] | null;
   }[];
   const completed = taskRows.filter((t) => t.status === "completed").length;
   const overdue = taskRows.filter(
@@ -58,6 +173,319 @@ export async function getDashboardStats(workspaceId: string) {
       new Date(t.due_date) < new Date()
   ).length;
 
+  const leadRows = (leads.data ?? []) as {
+    id: string;
+    source: string | null;
+    status: string;
+    score: number | null;
+    estimated_value: number | string | null;
+    created_at: string;
+    contacts:
+      | {
+          first_name: string | null;
+          last_name: string | null;
+          email: string | null;
+          phone: string | null;
+        }
+      | {
+          first_name: string | null;
+          last_name: string | null;
+          email: string | null;
+          phone: string | null;
+        }[]
+      | null;
+  }[];
+  const openLeadRows = leadRows.filter((l) =>
+    ["new", "contacted", "qualified"].includes(l.status)
+  );
+  const pipelineTotal = Math.max(openDealValue, 0);
+  const stageRows = (stages ?? []) as {
+    id: string;
+    name: string;
+    color: string | null;
+    position: number;
+    win_probability: number | null;
+  }[];
+  const pipelineByStage = stageRows
+    .map((stage, index) => {
+      const stageDeals = dealRows.filter(
+        (deal) => deal.status === "open" && deal.stage_id === stage.id
+      );
+      const value = stageDeals.reduce(
+        (sum, deal) => sum + Number(deal.value ?? 0),
+        0
+      );
+      return {
+        id: stage.id,
+        name: stage.name,
+        value,
+        dealCount: stageDeals.length,
+        winProbability: stage.win_probability ?? 0,
+        color: stage.color ?? PIPELINE_COLORS[index % PIPELINE_COLORS.length],
+        percent: pipelineTotal > 0 ? Math.round((value / pipelineTotal) * 100) : 0,
+      };
+    })
+    .filter((stage) => stage.value > 0 || stage.dealCount > 0);
+
+  const clientRows = (clients.data ?? []) as {
+    id: string;
+    name: string;
+    status: string | null;
+    health: string | null;
+    account_value: number | string | null;
+    renewal_date: string | null;
+    created_at: string;
+    companies: { name: string | null } | { name: string | null }[] | null;
+    contacts:
+      | {
+          first_name: string | null;
+          last_name: string | null;
+          email: string | null;
+          phone: string | null;
+          title: string | null;
+        }
+      | {
+          first_name: string | null;
+          last_name: string | null;
+          email: string | null;
+          phone: string | null;
+          title: string | null;
+        }[]
+      | null;
+  }[];
+  const activeClients = clientRows.filter((client) => client.status === "active");
+  const clientValue = clientRows.reduce(
+    (sum, client) => sum + Number(client.account_value ?? 0),
+    0
+  );
+  const featuredClient = clientRows[0] ?? null;
+
+  const sopRows = (sopInstances.data ?? []) as {
+    id: string;
+    status: string;
+    completed_at: string | null;
+    sops: { title: string | null; category: string | null } | { title: string | null; category: string | null }[] | null;
+    sop_instance_steps: { completed: boolean | null }[] | null;
+  }[];
+  const completedSops = sopRows.filter(
+    (row) => row.completed_at || row.status === "completed"
+  ).length;
+  const sopCompletion =
+    sopRows.length > 0 ? Math.round((completedSops / sopRows.length) * 100) : 0;
+  const sopProgress = sopRows.slice(0, 5).map((row) => {
+    const steps = row.sop_instance_steps ?? [];
+    const completedSteps = steps.filter((step) => step.completed).length;
+    const progress =
+      steps.length > 0
+        ? Math.round((completedSteps / steps.length) * 100)
+        : row.completed_at || row.status === "completed"
+          ? 100
+          : 0;
+    const sop = pickOne(row.sops);
+    return {
+      id: row.id,
+      title: sop?.title ?? "Untitled SOP",
+      category: sop?.category ?? "Operations",
+      progress,
+      status: row.status,
+    };
+  });
+
+  const connectionRows = (integrationConnections.data ?? []) as {
+    id: string;
+    integration_id: string;
+    status: string;
+    external_account_label: string | null;
+    last_sync_at: string | null;
+    last_error: string | null;
+    connected_at: string | null;
+  }[];
+  const accountRows = (integrationAccounts.data ?? []) as {
+    id: string;
+    provider: string;
+    external_account_label: string | null;
+    external_account_email: string | null;
+    status: string;
+    last_synced_at: string | null;
+    last_error: string | null;
+  }[];
+  const integrationsHealth = ((integrations.data ?? []) as {
+    id: string;
+    provider: string;
+    name: string;
+    category: string;
+    description: string | null;
+    logo_url: string | null;
+    status: string;
+  }[])
+    .map((integration) => {
+      const connection = connectionRows.find(
+        (row) => row.integration_id === integration.id
+      );
+      const accounts = accountRows.filter(
+        (row) => row.provider === integration.provider
+      );
+      const accountCount = accounts.length;
+      const status = connection?.status ?? integration.status ?? "not_connected";
+      return {
+        ...integration,
+        status,
+        accountCount,
+        externalAccount:
+          connection?.external_account_label ??
+          accounts[0]?.external_account_label ??
+          accounts[0]?.external_account_email ??
+          null,
+        lastSyncAt:
+          connection?.last_sync_at ??
+          accounts.find((account) => account.last_synced_at)?.last_synced_at ??
+          null,
+        lastError:
+          connection?.last_error ??
+          accounts.find((account) => account.last_error)?.last_error ??
+          null,
+      };
+    })
+    .sort((a, b) => Number(b.status === "connected") - Number(a.status === "connected"))
+    .slice(0, 6);
+  const connectedIntegrations = integrationsHealth.filter(
+    (integration) => integration.status === "connected"
+  ).length;
+
+  const meetingsRows = (meetings.data ?? []) as {
+    id: string;
+    title: string;
+    scheduled_at: string;
+    duration_minutes: number | null;
+    meeting_url: string | null;
+  }[];
+  const upcomingDeadlines = [
+    ...taskRows
+      .filter((task) => task.status !== "completed" && task.due_date)
+      .map((task) => ({
+        id: task.id,
+        type: "task" as const,
+        title: task.title,
+        subtitle: task.project ?? pickOne(task.clients)?.name ?? "Task",
+        date: task.due_date!,
+        priority: task.priority,
+        href: `/app/tasks?focus=${task.id}`,
+      })),
+    ...meetingsRows.map((meeting) => ({
+      id: meeting.id,
+      type: "meeting" as const,
+      title: meeting.title,
+      subtitle: `${meeting.duration_minutes ?? 30} min meeting`,
+      date: meeting.scheduled_at,
+      priority: "medium",
+      href: "/app/meetings",
+    })),
+  ]
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0, 6);
+
+  const todayPriorities = taskRows
+    .filter((task) => task.status !== "completed")
+    .sort((a, b) => {
+      const priorityDelta =
+        priorityRank(b.priority) - priorityRank(a.priority);
+      if (priorityDelta !== 0) return priorityDelta;
+      return (
+        new Date(a.due_date ?? a.created_at).getTime() -
+        new Date(b.due_date ?? b.created_at).getTime()
+      );
+    })
+    .slice(0, 5)
+    .map((task) => ({
+      ...task,
+      assignee: pickOne(task.profiles),
+      client: pickOne(task.clients),
+    }));
+
+  const brand = brandProfile.data as
+    | {
+        brand_name: string | null;
+        tagline: string | null;
+        voice: string | null;
+        tone: string | null;
+        primary_color: string | null;
+        secondary_color: string | null;
+        accent_color: string | null;
+        primary_font: string | null;
+        secondary_font: string | null;
+        last_scanned_at: string | null;
+      }
+    | null;
+  const assetRows = (brandAssets.data ?? []) as {
+    id: string;
+    asset_type: string;
+    primary_logo: boolean | null;
+  }[];
+  const brandReadinessItems = [
+    { label: "Brand profile", complete: Boolean(brand?.brand_name) },
+    { label: "Logo uploaded", complete: assetRows.some((asset) => asset.primary_logo) },
+    {
+      label: "Brand colors",
+      complete: Boolean(brand?.primary_color || brand?.secondary_color),
+    },
+    { label: "Typography", complete: Boolean(brand?.primary_font) },
+    { label: "Voice and tone", complete: Boolean(brand?.voice || brand?.tone) },
+    { label: "Connected apps", complete: connectedIntegrations > 0 },
+  ];
+  const brandReadiness = Math.round(
+    (brandReadinessItems.filter((item) => item.complete).length /
+      brandReadinessItems.length) *
+      100
+  );
+  const campaignRows = (campaigns.data ?? []) as {
+    id: string;
+    name: string;
+    status: string | null;
+    metrics: Record<string, unknown> | null;
+    launched_at: string | null;
+    scheduled_at: string | null;
+  }[];
+  const campaignValue = campaignRows.reduce(
+    (sum, campaign) => sum + extractCampaignValue(campaign.metrics),
+    0
+  );
+  const activeCampaigns = campaignRows.filter((campaign) =>
+    ["scheduled", "running", "active", "launched"].includes(campaign.status ?? "")
+  ).length;
+
+  // 30-day period comparison — computed from already-fetched rows, no extra DB calls
+  const now = Date.now();
+  const ms30 = 30 * 24 * 60 * 60 * 1000;
+  const p1Start = now - ms30;
+  const p2Start = now - 2 * ms30;
+
+  const inPeriod = (ts: string, from: number, to: number) => {
+    const t = new Date(ts).getTime();
+    return t >= from && t < to;
+  };
+
+  const leadsP1 = leadRows.filter((l) => inPeriod(l.created_at, p1Start, now)).length;
+  const leadsP2 = leadRows.filter((l) => inPeriod(l.created_at, p2Start, p1Start)).length;
+  const tasksP1 = taskRows.filter((t) => inPeriod(t.created_at, p1Start, now)).length;
+  const tasksP2 = taskRows.filter((t) => inPeriod(t.created_at, p2Start, p1Start)).length;
+  const campaignsP1 = campaignRows.filter((c) =>
+    c.launched_at ? inPeriod(c.launched_at, p1Start, now) : false
+  ).length;
+  const campaignsP2 = campaignRows.filter((c) =>
+    c.launched_at ? inPeriod(c.launched_at, p2Start, p1Start) : false
+  ).length;
+
+  const periodDelta = (curr: number, prev: number): number | null => {
+    if (prev === 0) return curr > 0 ? 100 : null;
+    return Math.round(((curr - prev) / prev) * 100);
+  };
+
+  const deltas = {
+    leads: periodDelta(leadsP1, leadsP2),
+    tasks: periodDelta(tasksP1, tasksP2),
+    campaigns: periodDelta(campaignsP1, campaignsP2),
+  };
+
   return {
     contacts: contacts.count ?? 0,
     openDeals: dealRows.filter((d) => d.status === "open").length,
@@ -66,9 +494,72 @@ export async function getDashboardStats(workspaceId: string) {
     tasks: tasks.count ?? 0,
     tasksCompleted: completed,
     tasksOverdue: overdue,
-    openLeads: openLeads.count ?? 0,
+    openLeads: openLeadRows.length,
+    leadValue: openLeadRows.reduce(
+      (sum, lead) => sum + Number(lead.estimated_value ?? 0),
+      0
+    ),
+    upcomingMeetings: meetingsRows.length,
+    sopCompletion,
+    sopProgress,
+    pipelineByStage,
     recentActivity: activities.data ?? [],
+    todayPriorities,
+    upcomingDeadlines,
+    integrationsHealth,
+    connectedIntegrations,
+    totalIntegrations: integrationsHealth.length,
+    clients: clientRows.length,
+    activeClients: activeClients.length,
+    clientValue,
+    featuredClient: featuredClient
+      ? {
+          ...featuredClient,
+          company: pickOne(featuredClient.companies),
+          contact: pickOne(featuredClient.contacts),
+        }
+      : null,
+    brand,
+    brandReadiness,
+    brandReadinessItems,
+    campaigns: campaignRows.length,
+    activeCampaigns,
+    campaignValue,
+    deltas,
   };
+}
+
+const PIPELINE_COLORS = [
+  "#2563EB",
+  "#7C3AED",
+  "#F59E0B",
+  "#EC4899",
+  "#10B981",
+  "#0EA5E9",
+];
+
+function pickOne<T>(value: T | T[] | null | undefined): T | null {
+  if (!value) return null;
+  return Array.isArray(value) ? value[0] ?? null : value;
+}
+
+function priorityRank(priority: string | null | undefined) {
+  if (priority === "urgent") return 4;
+  if (priority === "high") return 3;
+  if (priority === "medium") return 2;
+  if (priority === "low") return 1;
+  return 0;
+}
+
+function extractCampaignValue(metrics: Record<string, unknown> | null) {
+  if (!metrics) return 0;
+  const value =
+    metrics.revenue ??
+    metrics.attributed_revenue ??
+    metrics.pipeline_value ??
+    metrics.value ??
+    0;
+  return Number(value) || 0;
 }
 
 export async function listTasks(

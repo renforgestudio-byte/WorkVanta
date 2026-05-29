@@ -11,11 +11,12 @@ interface UserMenuProps {
     fullName: string | null;
     avatarUrl: string | null;
   };
+  role?: string;
   /** When true, shows a "Super Admin" link to /admin in the menu. */
   showSuperAdminLink?: boolean;
 }
 
-export function UserMenu({ user, showSuperAdminLink }: UserMenuProps) {
+export function UserMenu({ user, role, showSuperAdminLink }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -47,11 +48,16 @@ export function UserMenu({ user, showSuperAdminLink }: UserMenuProps) {
         aria-expanded={open}
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 rounded-lg border border-brand-border bg-white px-2 py-1.5 text-sm hover:bg-slate-50"
+        className="inline-flex h-10 items-center gap-2 rounded-lg border border-brand-border bg-white px-2 text-sm shadow-sm transition hover:border-brand-blue/30 hover:bg-slate-50"
       >
         <Avatar name={displayName} src={user.avatarUrl} size="sm" />
-        <span className="hidden max-w-[120px] truncate text-brand-ink md:inline">
-          {displayName}
+        <span className="hidden min-w-0 text-left lg:block">
+          <span className="block max-w-[140px] truncate font-semibold leading-4 text-brand-deep">
+            {displayName}
+          </span>
+          <span className="block max-w-[140px] truncate text-[11px] capitalize leading-3 text-brand-muted">
+            {role ?? "Member"}
+          </span>
         </span>
         <ChevronDown className="h-3.5 w-3.5 text-brand-muted" />
       </button>
@@ -61,12 +67,18 @@ export function UserMenu({ user, showSuperAdminLink }: UserMenuProps) {
           role="menu"
           className="absolute right-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated"
         >
-          <div className="border-b border-brand-border px-4 py-3">
-            <div className="text-sm font-semibold text-brand-deep">
-              {displayName}
-            </div>
-            <div className="truncate text-xs text-brand-muted">
-              {user.email}
+          <div className="flex gap-3 border-b border-brand-border px-4 py-3">
+            <Avatar name={displayName} src={user.avatarUrl} size="md" />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-brand-deep">
+                {displayName}
+              </div>
+              <div className="truncate text-xs text-brand-muted">
+                {user.email}
+              </div>
+              <div className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium capitalize text-brand-muted">
+                {role ?? "Member"}
+              </div>
             </div>
           </div>
           <ul className="py-1">

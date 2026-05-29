@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { Building2, CheckCircle2, ChevronDown } from "lucide-react";
 import {
   NotificationCenter,
   type NotificationItem,
@@ -11,11 +12,14 @@ import { PlatformBanner } from "@/components/cms/platform-banner";
 
 interface TopbarProps {
   workspaceName?: string | null;
+  workspaceLogoUrl?: string | null;
+  workspaceIndustry?: string | null;
   user: {
     email: string;
     fullName: string | null;
     avatarUrl: string | null;
   };
+  userRole?: string;
   notifications: NotificationItem[];
   unreadCount: number;
   isSuperAdmin?: boolean;
@@ -26,7 +30,10 @@ interface TopbarProps {
 
 export function Topbar({
   workspaceName,
+  workspaceLogoUrl,
+  workspaceIndustry,
   user,
+  userRole,
   notifications,
   unreadCount,
   isSuperAdmin,
@@ -38,13 +45,23 @@ export function Topbar({
       <PlatformBanner visitorAudience="authenticated" />
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
         {leading}
-        <div className="hidden min-w-0 md:block">
-          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-brand-muted">
-            Workspace
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-700">
-              <CheckCircle2 className="h-3 w-3" />
-              Active
+        <Link
+          href="/app/settings"
+          className="hidden h-10 min-w-0 max-w-[280px] items-center gap-2 rounded-lg border border-brand-border bg-white px-3 text-sm font-semibold text-brand-deep shadow-sm transition hover:border-brand-blue/30 hover:bg-slate-50 lg:flex"
+        >
+          <WorkspaceLogo logoUrl={workspaceLogoUrl} workspaceName={workspaceName} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate">{workspaceName ?? "Workspace"}</span>
+            <span className="block truncate text-[11px] font-medium capitalize text-brand-muted">
+              {workspaceIndustry?.replace(/_/g, " ") ?? "Workspace"}
             </span>
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-brand-muted" />
+        </Link>
+        <div className="hidden min-w-0 md:block lg:hidden">
+          <div className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-brand-muted">
+            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+            Active workspace
           </div>
           <div className="max-w-[260px] truncate text-sm font-semibold text-brand-deep">
             {workspaceName ?? "Workspace"}
@@ -62,9 +79,36 @@ export function Topbar({
             markAllReadAction={markAllReadAction}
           />
           <QuickCreateButton />
-          <UserMenu user={user} showSuperAdminLink={isSuperAdmin} />
+          <UserMenu
+            user={user}
+            role={userRole}
+            showSuperAdminLink={isSuperAdmin}
+          />
         </div>
       </div>
     </header>
+  );
+}
+
+function WorkspaceLogo({
+  logoUrl,
+  workspaceName,
+}: {
+  logoUrl?: string | null;
+  workspaceName?: string | null;
+}) {
+  if (logoUrl) {
+    return (
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-brand-border bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logoUrl} alt="" className="h-full w-full object-cover" />
+      </span>
+    );
+  }
+  return (
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-50 text-brand-blue ring-1 ring-blue-100">
+      <Building2 className="h-4 w-4" aria-hidden="true" />
+      <span className="sr-only">{workspaceName ?? "Workspace"}</span>
+    </span>
   );
 }

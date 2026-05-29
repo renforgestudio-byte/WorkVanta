@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { KeyRound, ShieldCheck } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { SettingsSubnav } from "@/components/settings/settings-subnav";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
 
@@ -10,8 +10,7 @@ export default async function SecuritySettingsPage() {
   const ctx = await requireWorkspaceContext();
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Settings" subtitle="Account security and active sessions." />
+    <DashboardShell title="Security" subtitle="Account security and active sessions.">
       <SettingsSubnav />
 
       <div className="grid max-w-2xl grid-cols-1 gap-4">
@@ -41,13 +40,13 @@ export default async function SecuritySettingsPage() {
           </p>
           <p className="mt-2 text-xs text-brand-muted">
             Multi-factor authentication and session management activate when the
-            account security provider is configured (Phase 7).
+            account security provider is configured.
           </p>
           <Link href="/auth/signout" className="btn-secondary mt-3 h-9 px-3 text-sm">
             Sign out
           </Link>
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

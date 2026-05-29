@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ChevronDown,
   Plus,
   Target,
   Users,
@@ -52,10 +53,12 @@ export function QuickCreateButton() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="btn-primary h-9 px-3 text-sm"
+        className="btn-primary h-10 px-3 text-sm"
       >
         <Plus className="h-4 w-4" />
-        New
+        <span className="hidden sm:inline">Quick Create</span>
+        <span className="sm:hidden">New</span>
+        <ChevronDown className="h-3.5 w-3.5" />
       </button>
       {open ? (
         <div

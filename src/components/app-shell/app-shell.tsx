@@ -26,6 +26,9 @@ export async function AppShell({ context, children }: AppShellProps) {
 
   return (
     <div className="flex min-h-screen bg-brand-background text-brand-ink">
+      <a href="#workspace-main" className="skip-link">
+        Skip to workspace
+      </a>
       <Sidebar
         workspace={context.workspace}
         workspaces={workspaces}
@@ -34,7 +37,10 @@ export async function AppShell({ context, children }: AppShellProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           workspaceName={context.workspace.name}
+          workspaceLogoUrl={context.workspace.logo_url}
+          workspaceIndustry={context.workspace.industry}
           user={context.user}
+          userRole={context.role}
           notifications={notifications}
           unreadCount={unreadCount}
           isSuperAdmin={isSuperAdmin}
@@ -48,8 +54,9 @@ export async function AppShell({ context, children }: AppShellProps) {
           }
         />
         <main
+          id="workspace-main"
           aria-label="Workspace content"
-          className="flex-1 px-4 py-5 md:px-6 md:py-7 xl:px-8"
+          className="flex-1 bg-[linear-gradient(180deg,#F8FAFC_0%,#FFFFFF_34%,#F8FAFC_100%)] px-4 py-5 md:px-6 md:py-7 xl:px-8"
         >
           <div className="mx-auto w-full max-w-[1600px]">{children}</div>
         </main>

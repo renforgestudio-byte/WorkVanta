@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { env, isResendConfigured } from "@/lib/env";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -39,22 +39,17 @@ export default async function TeamSettingsPage() {
   const emailReady = isResendConfigured();
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Users & Roles"
-        subtitle="Invite teammates, manage roles, and revoke access."
-        actions={
-          canInvite ? (
-            <Link
-              href="/app/settings/team?create=invite"
-              className="btn-primary h-9 px-4 text-sm"
-            >
-              Invite member
-            </Link>
-          ) : null
-        }
-      />
-
+    <DashboardShell
+      title="Users & Roles"
+      subtitle="Invite teammates, manage roles, and revoke access."
+      actions={
+        canInvite ? (
+          <Link href="/app/settings/team?create=invite" className="btn-primary h-9 px-4 text-sm">
+            Invite member
+          </Link>
+        ) : null
+      }
+    >
       <SettingsSubnav />
 
       <Card>
@@ -103,6 +98,6 @@ export default async function TeamSettingsPage() {
       ) : null}
 
       {canInvite ? <InviteDrawer emailReady={emailReady} /> : null}
-    </div>
+    </DashboardShell>
   );
 }

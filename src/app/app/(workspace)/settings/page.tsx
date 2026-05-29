@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { env, isResendConfigured } from "@/lib/env";
@@ -40,12 +40,10 @@ export default async function SettingsPage() {
   const emailReady = isResendConfigured();
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Settings"
-        subtitle={`General workspace settings for ${ctx.workspace.name}.`}
-      />
-
+    <DashboardShell
+      title="Settings"
+      subtitle={`General workspace settings for ${ctx.workspace.name}.`}
+    >
       <SettingsSubnav />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -163,7 +161,7 @@ export default async function SettingsPage() {
       ) : null}
 
       {canInvite ? <InviteDrawer emailReady={emailReady} /> : null}
-    </div>
+    </DashboardShell>
   );
 }
 

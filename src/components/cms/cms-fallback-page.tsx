@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { ArrowRight, FileText, Sparkles } from "lucide-react";
 
 /**
  * Friendly fallback shown when a marketing route's CMS page hasn't been
@@ -19,25 +19,45 @@ export function CmsFallbackPage({
   description?: string;
 }) {
   return (
-    <div className="container max-w-3xl py-24 text-center">
-      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-brand-muted">
-        <FileText className="h-5 w-5" />
-      </div>
-      <h1 className="text-3xl font-semibold text-brand-deep">{title}</h1>
-      <p className="mx-auto mt-3 max-w-md text-brand-muted">
-        {description ??
-          `This page is being prepared. Check back soon, or visit the admin to publish content for the ${slug} page.`}
-      </p>
-      <div className="mt-6 flex items-center justify-center gap-3 text-sm">
-        <Link href="/" className="btn-secondary h-9 px-3">
-          Back to home
-        </Link>
-        <Link
-          href={`/admin/cms/pages?slug=${slug}`}
-          className="text-brand-blue hover:underline"
-        >
-          Open in admin
-        </Link>
+    <div className="bg-[linear-gradient(180deg,#F8FAFC_0%,#FFFFFF_54%,#F8FAFC_100%)]">
+      <div className="container grid min-h-[520px] max-w-6xl items-center gap-10 py-20 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold text-brand-blue shadow-sm">
+            <FileText className="h-3.5 w-3.5" />
+            {slug} page
+          </div>
+          <h1 className="text-4xl font-semibold tracking-tight text-brand-deep md:text-5xl">
+            {title}
+          </h1>
+          <p className="mt-4 max-w-xl text-lg leading-8 text-brand-muted">
+            {description ??
+              `This page is being prepared. In the meantime, explore the product, pricing, and solutions that make up WorkVanta.`}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/" className="btn-primary h-11 px-5">
+              Back to home
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/contact" className="btn-secondary h-11 px-5">
+              Contact sales
+            </Link>
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            "Unified CRM, pipeline, and client records",
+            "SOPs, tasks, automations, and approvals",
+            "Vertical modules for service businesses",
+            "Billing, AI, reporting, and security surfaces",
+          ].map((item) => (
+            <div key={item} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-brand-violet">
+                <Sparkles className="h-4 w-4" />
+              </div>
+              <p className="text-sm font-medium leading-6 text-brand-deep">{item}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

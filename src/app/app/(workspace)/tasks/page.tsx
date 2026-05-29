@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { TasksSubnav } from "@/components/tasks/tasks-subnav";
 import { TasksView, type TaskRow } from "@/components/tasks/tasks-view";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -16,19 +16,15 @@ export default async function TasksPage({
   const rows = (await listTasks(ctx.workspace.id)) as unknown as TaskRow[];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Tasks Dashboard"
-        subtitle="Workspace-wide task health, status, and priority signals."
-        actions={
-          <Link
-            href="/app/tasks?create=task"
-            className="btn-primary h-9 px-4 text-sm"
-          >
-            New Task
-          </Link>
-        }
-      />
+    <DashboardShell
+      title="Tasks"
+      subtitle="Workspace-wide task health, status, and priority signals."
+      actions={
+        <Link href="/app/tasks?create=task" className="btn-primary h-9 px-4 text-sm">
+          New Task
+        </Link>
+      }
+    >
       <TasksSubnav />
       <TasksView
         rows={rows}
@@ -37,6 +33,6 @@ export default async function TasksPage({
         newHref="/app/tasks?create=task"
       />
       <TaskDrawer />
-    </div>
+    </DashboardShell>
   );
 }

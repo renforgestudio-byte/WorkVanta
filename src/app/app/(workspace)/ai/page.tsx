@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Settings2 } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { SetupRequiredState } from "@/components/ui/empty-state";
 import { AiChatPanel } from "@/components/ai/ai-chat-panel";
 import { AiUsageMeter } from "@/components/ai/ai-usage-meter";
@@ -47,17 +47,16 @@ export default async function AiAssistantPage() {
   const canUse = hasPermission(ctx.role, "records.create");
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="AI Assistant"
-        subtitle="Your workspace copilot — summaries, drafts, and search."
-        actions={
-          <Link href="/app/settings/ai-provider" className="btn-secondary h-9 px-3 text-sm">
-            <Settings2 className="h-3.5 w-3.5" />
-            AI settings
-          </Link>
-        }
-      />
+    <DashboardShell
+      title="AI Assistant"
+      subtitle="Your workspace copilot — summaries, drafts, and search."
+      actions={
+        <Link href="/app/settings/ai-provider" className="btn-secondary h-9 px-3 text-sm">
+          <Settings2 className="h-3.5 w-3.5" />
+          AI settings
+        </Link>
+      }
+    >
 
       {!ready ? (
         <SetupRequiredState
@@ -93,6 +92,6 @@ export default async function AiAssistantPage() {
           </div>
         </div>
       )}
-    </div>
+    </DashboardShell>
   );
 }

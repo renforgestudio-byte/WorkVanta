@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mail, MessageSquare, Megaphone } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge, Badge } from "@/components/ui/badge";
@@ -59,19 +59,15 @@ export default async function CampaignsPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Campaigns"
-        subtitle="Multi-channel campaigns across email, SMS, and ads."
-        actions={
-          <Link
-            href="/app/campaigns?create=campaign"
-            className="btn-primary h-9 px-4 text-sm"
-          >
-            New Campaign
-          </Link>
-        }
-      />
+    <DashboardShell
+      title="Campaigns"
+      subtitle="Multi-channel campaigns across email, SMS, and ads."
+      actions={
+        <Link href="/app/campaigns?create=campaign" className="btn-primary h-9 px-4 text-sm">
+          New Campaign
+        </Link>
+      }
+    >
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <ChannelCard
@@ -109,7 +105,7 @@ export default async function CampaignsPage() {
         }
       />
       <CampaignDrawer />
-    </div>
+    </DashboardShell>
   );
 }
 

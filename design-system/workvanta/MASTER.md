@@ -1,14 +1,36 @@
 # Design System Master File
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
+> **LOGIC:** When building a specific page, first check `design-system/workvanta/pages/[page-name].md`.
 > If that file exists, its rules **override** this Master file.
 > If not, strictly follow the rules below.
 
 ---
 
-**Project:** WorkVanta
-**Generated:** 2026-05-29 23:02:13
-**Category:** B2B Service
+**Project:** WorkVanta V8 SaaS
+**Updated:** 2026-05-30
+**Category:** Enterprise Multi-Tenant SaaS Dashboard
+
+---
+
+## Layout Architecture
+
+WorkVanta uses a **split-canvas** layout:
+- **Left sidebar** — dark navy, fixed 288px, `bg-sidebar` (`#06162D`)
+- **Main canvas** — light white/slate background, scrollable
+- **Topbar** — sticky, white/90 with backdrop blur, `h-16`
+
+```
+┌─────────────────────────────────────────┐
+│  Sidebar (288px dark)  │  Topbar        │
+│  navy #06162D          │  white h-16    │
+│                        ├────────────────│
+│  - WorkVanta logo      │  Page content  │
+│  - WorkspaceSwitcher   │  (light canvas)│
+│  - Nav sections        │                │
+│  - QuickCreate btn     │                │
+│  - User profile        │                │
+└────────────────────────┴────────────────┘
+```
 
 ---
 
@@ -16,189 +38,189 @@
 
 ### Color Palette
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#0F172A` | `--color-primary` |
-| Secondary | `#334155` | `--color-secondary` |
-| CTA/Accent | `#0369A1` | `--color-cta` |
-| Background | `#F8FAFC` | `--color-background` |
-| Text | `#020617` | `--color-text` |
+| Role | Hex | CSS Variable / Tailwind |
+|------|-----|------------------------|
+| Sidebar bg | `#06162D` | `bg-sidebar` |
+| Sidebar text | `#94A3B8` | `text-sidebar-text` |
+| Sidebar muted | `#64748B` | `text-sidebar-muted` |
+| Brand Blue | `#2563EB` | `rgb(var(--brand-blue))` / `text-brand-blue` |
+| Brand Violet | `#5B2BFF` | `rgb(var(--brand-violet))` / `text-brand-violet` |
+| Brand Cyan | `#16C7D9` | `rgb(var(--brand-cyan))` |
+| Canvas bg | `#F8FAFC` | `bg-slate-50` |
+| Card bg | `#FFFFFF` | `bg-white` |
+| Deep text | `#0F172A` | `text-brand-deep` |
+| Muted text | `#64748B` | `text-brand-muted` |
+| Ink text | `#1E293B` | `text-brand-ink` |
+| Border | `#E2E8F0` | `border-brand-border` |
+| Gradient CTA | `from-brand-blue to-brand-violet` | `bg-gradient-to-r` |
 
-**Color Notes:** Professional navy + blue CTA
+**Notes:** Dark navy sidebar + light canvas is the WorkVanta signature. Never use full dark mode for the canvas.
 
 ### Typography
 
-- **Heading Font:** Plus Jakarta Sans
-- **Body Font:** Plus Jakarta Sans
-- **Mood:** friendly, modern, saas, clean, approachable, professional
-- **Google Fonts:** [Plus Jakarta Sans + Plus Jakarta Sans](https://fonts.google.com/share?selection.family=Plus+Jakarta+Sans:wght@300;400;500;600;700)
+- **Heading Font:** Inter (system) — `font-semibold tracking-tight`
+- **Body Font:** Inter (system) — `text-sm text-brand-ink`
+- **Monospace:** Fira Code — only for code/IDs
+- **Label style:** `text-xs font-semibold uppercase tracking-wide text-brand-muted`
 
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
-```
-
-### Spacing Variables
+### Spacing Tokens
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
+| `xs` | `4px` | Icon gaps |
+| `sm` | `8px` | Tight gaps |
+| `md` | `16px` | Standard padding |
+| `lg` | `24px` | Section padding |
+| `xl` | `32px` | Large gaps |
+| `2xl` | `48px` | Section margins |
 
 ### Shadow Depths
 
-| Level | Value | Usage |
+| Token | Value | Usage |
 |-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+| `shadow-card` | `0 1px 3px rgba(15,23,42,0.06)` | Cards |
+| `shadow-elevated` | `0 4px 12px rgba(15,23,42,0.10)` | Modals, hovers |
+| `shadow-sm` | Tailwind default | Buttons |
 
 ---
 
 ## Component Specs
 
-### Buttons
+### Utility Classes (from globals.css)
 
 ```css
-/* Primary Button */
-.btn-primary {
-  background: #0369A1;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #0F172A;
-  border: 2px solid #0F172A;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
+/* Always use these — never recreate inline */
+.card { @apply rounded-xl border border-brand-border bg-white shadow-card; }
+.kpi-card { @apply card flex flex-col gap-3 p-5; }
+.pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+.btn { @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition; }
+.btn-primary { @apply btn bg-gradient-to-r from-brand-blue to-brand-violet text-white shadow-sm; }
+.btn-secondary { @apply btn border border-brand-border bg-white text-brand-ink shadow-sm; }
+.btn-ghost { @apply btn text-brand-ink hover:bg-slate-100; }
+.surface-panel { @apply rounded-lg border border-slate-200/80 bg-white shadow-card; }
+.input { @apply w-full rounded-lg border border-brand-border bg-white px-3 py-2 text-sm; }
 ```
 
 ### Cards
 
-```css
-.card {
-  background: #F8FAFC;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
+```
+rounded-xl border border-brand-border bg-white p-4 shadow-card
+hover: -translate-y-0.5 border-brand-blue/30 shadow-elevated
 ```
 
-### Inputs
+### Metric Cards (KPI tiles)
 
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #0F172A;
-  outline: none;
-  box-shadow: 0 0 0 3px #0F172A20;
-}
+```
+kpi-card class
+Icon: 44x44 rounded-xl colored bg, white icon
+Label: text-xs uppercase tracking-wide text-brand-muted
+Value: text-2xl/3xl font-semibold text-brand-deep
+Delta badge: pill bg-emerald-50 text-emerald-700 or bg-red-50 text-red-700
+Sparkline: bottom of card, 40px height
 ```
 
 ### Modals
 
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
+```
+Overlay: bg-black/50 backdrop-blur-sm
+Modal: bg-white rounded-2xl p-6 shadow-elevated max-w-lg
+Header: text-lg font-semibold text-brand-deep
+Footer: flex gap-3 justify-end
+```
 
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
+### Drawers
+
+```
+Slide from right: w-[440px] or w-[560px]
+bg-white shadow-elevated
+Header: sticky, border-b, px-6 py-4
+Body: px-6 py-5 overflow-y-auto
+Footer: sticky bottom-0, border-t, px-6 py-4
+```
+
+### Insight Panels (right-side)
+
+```
+border-l border-brand-border bg-slate-50/60 p-5 w-[280px]
+Section title: text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3
+Stat rows: label + value side-by-side
+```
+
+### Data Tables
+
+```
+.data-table class
+thead: text-xs uppercase tracking-wide text-brand-muted border-b
+tbody tr: border-b border-brand-border hover:bg-slate-50/60
+Row actions: opacity-0 group-hover:opacity-100 justify-end
+```
+
+### Empty States
+
+```
+EmptyState component: border-dashed border-brand-border rounded-lg py-14 text-center
+Icon: h-12 w-12 bg-blue-50 text-brand-blue rounded-lg mb-4
+Title: text-base font-semibold text-brand-deep
+Description: text-sm text-brand-muted max-w-sm
+```
+
+### Page Header
+
+```
+PageHeader component: title (text-2xl font-semibold text-brand-deep) + subtitle + meta pills + action button
 ```
 
 ---
 
 ## Style Guidelines
 
-**Style:** Trust & Authority
+**Style:** Dark Sidebar + Light Canvas (WorkVanta Standard)
 
-**Keywords:** Certificates/badges displayed, expert credentials, case studies with metrics, before/after comparisons, industry recognition, security badges
+**NOT:** Full dark mode, full light mode, glassmorphism
 
-**Best For:** Healthcare/medical landing pages, financial services, enterprise software, premium/luxury products, legal services
+**Key Effects:**
+- Gradient sidebar nav active states: `bg-gradient-to-r from-brand-violet to-brand-blue`
+- Gradient CTAs: `bg-gradient-to-r from-brand-blue to-brand-violet`
+- Subtle card hover: `hover:-translate-y-0.5 hover:shadow-elevated`
+- Backdrop blur topbar: `bg-white/90 backdrop-blur`
 
-**Key Effects:** Badge hover effects, metric pulse animations, certificate carousel, smooth stat reveal
+### Required Page States
 
-### Page Pattern
-
-**Pattern Name:** Enterprise Gateway
-
-- **Conversion Strategy:**  logo carousel,  tab switching for industries, Path selection (I am a...). Mega menu navigation. Trust signals prominent.
-- **CTA Placement:** Contact Sales (Primary) + Login (Secondary)
-- **Section Order:** 1. Hero (Video/Mission), 2. Solutions by Industry, 3. Solutions by Role, 4. Client Logos, 5. Contact Sales
+Every page must handle:
+```
+loading    → LoadingSkeleton component
+empty      → EmptyState component (border-dashed, centered)
+error      → ErrorState component
+setup-required → SetupRequiredState component (amber border/bg)
+upgrade-required → UpgradeRequiredState component (violet border/bg)
+permission-denied → PermissionDeniedState (or redirect to /app/no-access)
+```
 
 ---
 
 ## Anti-Patterns (Do NOT Use)
 
-- ❌ Playful design
-- ❌ Hidden credentials
-- ❌ AI purple/pink gradients
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
+- ❌ Fake data, hardcoded metrics, mock API responses
+- ❌ Full dark mode canvas (sidebar is dark, canvas is light)
+- ❌ Emojis as icons — use Lucide React SVG icons only
+- ❌ Hardcoded workspace/business names in page content
+- ❌ Missing cursor:pointer on clickable elements
+- ❌ Layout-shifting hover transforms (scale on cards)
+- ❌ Low contrast text (minimum 4.5:1)
+- ❌ Duplicate components (check `/src/components/ui/` before creating new)
+- ❌ Breaking existing Supabase/RLS/server-action logic
 
 ---
 
 ## Pre-Delivery Checklist
 
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile
+- [ ] All data from real Supabase queries (no fake/static values)
+- [ ] No emojis as icons (Lucide SVG only)
+- [ ] cursor-pointer on all clickable/interactive elements
+- [ ] Hover states use opacity/color/shadow (not scale)
+- [ ] All pages have loading, empty, and error states
+- [ ] Setup-required state where the feature needs workspace config
+- [ ] Responsive: works at 375px, 768px, 1024px, 1440px
+- [ ] No content hidden behind topbar (use DashboardShell padding)
+- [ ] No TypeScript errors
+- [ ] No ESLint errors

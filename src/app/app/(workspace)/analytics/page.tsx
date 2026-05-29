@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { DonutChart, type DonutSlice } from "@/components/ui/charts/donut-chart";
 import { BarChart } from "@/components/ui/charts/bar-chart";
@@ -40,11 +40,10 @@ export default async function AnalyticsPage() {
   }));
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Analytics"
-        subtitle="Conversion, pipeline, and productivity trends across your workspace."
-      />
+    <DashboardShell
+      title="Analytics"
+      subtitle="Conversion, pipeline, and productivity trends across your workspace."
+    >
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Pipeline value" value={formatCurrency(stats.openDealValue)} />
@@ -110,7 +109,7 @@ export default async function AnalyticsPage() {
           </CardBody>
         </Card>
       </div>
-    </div>
+    </DashboardShell>
   );
 }
 

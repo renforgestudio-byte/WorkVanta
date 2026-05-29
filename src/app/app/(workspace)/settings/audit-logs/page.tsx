@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { SettingsSubnav } from "@/components/settings/settings-subnav";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PermissionDeniedState } from "@/components/ui/error-state";
@@ -14,8 +14,7 @@ export default async function AuditLogsSettingsPage() {
   const canRead = hasPermission(ctx.role, "audit.read");
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Settings" subtitle="Workspace audit trail." />
+    <DashboardShell title="Audit Logs" subtitle="Workspace audit trail for compliance and review.">
       <SettingsSubnav />
 
       {!canRead ? (
@@ -23,7 +22,7 @@ export default async function AuditLogsSettingsPage() {
       ) : (
         <AuditTable workspaceId={ctx.workspace.id} />
       )}
-    </div>
+    </DashboardShell>
   );
 }
 

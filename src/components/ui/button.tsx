@@ -11,8 +11,9 @@ type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-r from-brand-blue to-brand-violet text-white hover:opacity-95 shadow-sm",
-  secondary: "border border-brand-border bg-white text-brand-ink hover:bg-slate-50",
+    "bg-gradient-to-r from-brand-blue to-brand-violet text-white shadow-sm hover:-translate-y-px hover:shadow-elevated",
+  secondary:
+    "border border-brand-border bg-white text-brand-ink shadow-sm hover:-translate-y-px hover:border-brand-blue/40 hover:bg-slate-50",
   ghost: "text-brand-ink hover:bg-slate-100",
   danger: "bg-brand-danger text-white hover:bg-red-600",
 };
@@ -48,7 +49,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "btn",
+        "btn cursor-pointer",
         variants[variant],
         sizes[size],
         fullWidth && "w-full",
@@ -84,7 +85,7 @@ export function LinkButton({
     <Link
       href={href}
       className={cn(
-        "btn",
+        "btn cursor-pointer",
         variants[variant],
         sizes[size],
         fullWidth && "w-full",
