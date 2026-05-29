@@ -76,6 +76,7 @@ export default async function DashboardPage() {
         </>
       }
       right={
+        isEmptyWorkspace ? undefined : (
         <div className="space-y-6">
           <InsightPanel title="Pipeline at a glance">
             <BreakdownRow
@@ -118,6 +119,7 @@ export default async function DashboardPage() {
             </div>
           </div>
         </div>
+        )
       }
     >
       {isEmptyWorkspace ? (

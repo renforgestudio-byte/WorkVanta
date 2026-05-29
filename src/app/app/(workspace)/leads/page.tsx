@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Target } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -86,12 +87,7 @@ export default async function LeadsPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Leads"
-        subtitle="Capture, score, and qualify your inbound and outbound leads."
-        actions={<LeadsActionBar />}
-      />
+    <DashboardShell title="Leads" subtitle="Capture, score, and qualify your inbound and outbound leads." actions={<LeadsActionBar /> }>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Total Leads" value={formatNumber(total)} />
         <MetricCard label="New" value={formatNumber(newCount)} iconBg="bg-blue-50 text-brand-blue" />
@@ -119,6 +115,6 @@ export default async function LeadsPage() {
         }
       />
       <LeadDrawer />
-    </div>
+    </DashboardShell>
   );
 }

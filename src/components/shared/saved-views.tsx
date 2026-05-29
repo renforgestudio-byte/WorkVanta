@@ -7,8 +7,10 @@ import {
   deleteSavedView,
   listSavedViews,
   saveSavedView,
+  updateSavedView,
   type SavedView,
 } from "@/app/actions/saved-views";
+import { DropdownContent, DropdownItem, DropdownMenu, DropdownTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 interface SavedViewsProps {
@@ -52,6 +54,10 @@ export function SavedViews({
   const [, startTransition] = useTransition();
   const [showSave, setShowSave] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,6 +71,8 @@ export function SavedViews({
       cancelled = true;
     };
   }, [scope]);
+
+      
 
   // Capture the current URL state as a view config.
   function captureConfig(): Record<string, string> {
@@ -115,11 +123,62 @@ export function SavedViews({
     // Refresh views
     const refreshed = await listSavedViews(scope);
     if ("ok" in refreshed && refreshed.ok) setViews(refreshed.views);
+    setAnnouncement(`Saved view "${name}"`);
+    setTimeout(() => setAnnouncement(null), 3000);
   }
 
   async function onDelete(id: string) {
+    const ok = window.confirm("Delete this saved view? This cannot be undone.");
+    if (!ok) return;
+    setBusyId(id);
     const res = await deleteSavedView({ id });
+    setBusyId(null);
     if ("ok" in res && res.ok) setViews((vs) => vs.filter((v) => v.id !== id));
+    setAnnouncement("Deleted view");
+    setTimeout(() => setAnnouncement(null), 3000);
+  }
+
+  async function onRename(id: string, name: string) {
+    setBusyId(id);
+    const res = await updateSavedView({ id, name: name.trim() });
+    setBusyId(null);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
+    setEditingId(null);
+    const refreshed = await listSavedViews(scope);
+    if ("ok" in refreshed && refreshed.ok) setViews(refreshed.views);
+    setAnnouncement(`Renamed view to "${name}"`);
+    setTimeout(() => setAnnouncement(null), 3000);
+  }
+
+  async function onSetDefault(id: string) {
+    setBusyId(id);
+    const res = await updateSavedView({ id, is_default: true });
+    setBusyId(null);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
+    const refreshed = await listSavedViews(scope);
+    if ("ok" in refreshed && refreshed.ok) setViews(refreshed.views);
+    setAnnouncement("Default view updated");
+    setTimeout(() => setAnnouncement(null), 3000);
+  }
+
+  async function onToggleShared(id: string, next: boolean) {
+    setBusyId(id);
+    const res = await updateSavedView({ id, is_shared: next });
+    setBusyId(null);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
+    const refreshed = await listSavedViews(scope);
+    if ("ok" in refreshed && refreshed.ok) setViews(refreshed.views);
+    setAnnouncement(next ? "Shared view" : "Unshared view");
+    setTimeout(() => setAnnouncement(null), 3000);
   }
 
   return (
@@ -146,19 +205,87 @@ export function SavedViews({
             {view.is_shared ? (
               <Users2 className="h-3 w-3 text-brand-muted" />
             ) : null}
-            {view.name}
+            <span className="inline-flex items-center gap-1">
+              {view.name}
+              {view.is_default ? (
+                <span className="ml-1 rounded-full bg-yellow-50 px-1 text-xxs text-yellow-700">Default</span>
+              ) : null}
+            </span>
           </button>
-          <button
-            type="button"
-            onClick={() => onDelete(view.id)}
-            className="ml-0.5 hidden h-5 w-5 items-center justify-center rounded-full text-brand-muted hover:bg-slate-100 hover:text-rose-600 group-hover:inline-flex"
-            aria-label={`Delete ${view.name}`}
-          >
-            <Trash2 className="h-3 w-3" />
-          </button>
+
+          <DropdownMenu>
+            <button
+              type="button"
+              onClick={() => applyView(view)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition",
+                activeId === view.id
+                  ? "border-brand-blue bg-brand-blue/10 text-brand-deep"
+                  : "border-brand-border bg-white text-brand-ink hover:bg-slate-50"
+              )}
+            >
+              {view.is_shared ? (
+                <Users2 className="h-3 w-3 text-brand-muted" />
+              ) : null}
+              <span className="inline-flex items-center gap-1">
+                {view.name}
+                {view.is_default ? (
+                  <span className="ml-1 rounded-full bg-yellow-50 px-1 text-xxs text-yellow-700">Default</span>
+                ) : null}
+              </span>
+            </button>
+
+            <DropdownTrigger>
+              <span className="h-6 w-6 rounded-full text-brand-muted hover:bg-slate-100">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+              </span>
+            </DropdownTrigger>
+
+            <DropdownContent className="absolute left-0 top-full z-40 mt-2 w-48 rounded border bg-white p-2 shadow-elevated transition transform duration-150 ease-out origin-top-left">
+              {editingId === view.id ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    className="input h-8 flex-1 text-sm"
+                    value={editingName}
+                    onChange={(e) => setEditingName(e.target.value)}
+                    maxLength={80}
+                  />
+                  <button
+                    className="btn-primary h-8 px-2 text-xs"
+                    onClick={() => onRename(view.id, editingName)}
+                    disabled={!editingName.trim() || busyId === view.id}
+                  >
+                    Save
+                  </button>
+                  <button className="text-brand-muted" onClick={() => setEditingId(null)}>Cancel</button>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <DropdownItem onSelect={() => {
+                    setEditingId(view.id);
+                    setEditingName(view.name);
+                  }}>
+                    Rename
+                  </DropdownItem>
+                  {!view.is_default ? (
+                    <DropdownItem onSelect={() => onSetDefault(view.id)}>
+                      Set as default
+                    </DropdownItem>
+                  ) : (
+                    <div className="text-sm text-brand-muted">Default view</div>
+                  )}
+                  {canShare ? (
+                    <DropdownItem onSelect={() => onToggleShared(view.id, !view.is_shared)}>
+                      {view.is_shared ? "Unshare" : "Share with team"}
+                    </DropdownItem>
+                  ) : null}
+                </div>
+              )}
+            </DropdownContent>
+          </DropdownMenu>
         </div>
       ))}
-
+      
       {isUnsaved ? (
         <button
           type="button"
@@ -180,6 +307,10 @@ export function SavedViews({
           error={error}
         />
       ) : null}
+      {/* ARIA live region for announcements */}
+      <div aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
     </div>
   );
 }

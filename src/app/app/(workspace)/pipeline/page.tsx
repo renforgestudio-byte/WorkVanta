@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Briefcase } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
+import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { MetricCard } from "@/components/ui/metric-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatCurrency, formatNumber } from "@/lib/utils";
@@ -34,8 +35,7 @@ export default async function PipelinePage() {
 
   if (!pipeline) {
     return (
-      <div className="space-y-6">
-        <PageHeader title="Pipeline" subtitle="No pipeline configured yet." />
+      <DashboardShell title="Pipeline" subtitle="No pipeline configured yet.">
         <EmptyState
           icon={<Briefcase className="h-5 w-5" />}
           title="No pipeline yet"
@@ -46,7 +46,7 @@ export default async function PipelinePage() {
             </Link>
           }
         />
-      </div>
+      </DashboardShell>
     );
   }
 
@@ -65,20 +65,15 @@ export default async function PipelinePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Pipeline Dashboard"
-        subtitle="Track deals, identify opportunities, and forecast revenue."
-        actions={
-          <Link
-            href="/app/pipeline?create=deal"
-            className="btn-primary h-9 px-4 text-sm"
-          >
-            Add Deal
-          </Link>
-        }
-      />
-
+    <DashboardShell
+      title="Pipeline Dashboard"
+      subtitle="Track deals, identify opportunities, and forecast revenue."
+      actions={
+        <Link href="/app/pipeline?create=deal" className="btn-primary h-9 px-4 text-sm">
+          Add Deal
+        </Link>
+      }
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Pipeline Deals" value={formatNumber(totals.count)} />
         <MetricCard
@@ -101,6 +96,6 @@ export default async function PipelinePage() {
       <PipelineBoard stages={typedStages} deals={typedDeals} />
 
       <DealDrawer />
-    </div>
+    </DashboardShell>
   );
 }
