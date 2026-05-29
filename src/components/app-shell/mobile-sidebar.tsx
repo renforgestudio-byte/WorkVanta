@@ -35,7 +35,7 @@ export function MobileSidebar({ workspace, workspaces, user }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-border text-brand-ink lg:hidden"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-brand-border bg-white text-brand-ink shadow-sm lg:hidden"
         aria-label="Open navigation"
       >
         <Menu className="h-4 w-4" />
@@ -58,7 +58,7 @@ export function MobileSidebar({ workspace, workspaces, user }: Props) {
         />
         <div
           className={cn(
-            "absolute left-0 top-0 flex h-full w-[280px] transition-transform duration-200 ease-out",
+            "absolute left-0 top-0 flex h-full w-[288px] transition-transform duration-200 ease-out",
             open ? "translate-x-0" : "-translate-x-full"
           )}
         >
@@ -67,7 +67,7 @@ export function MobileSidebar({ workspace, workspaces, user }: Props) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="absolute right-2 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white"
+              className="absolute right-2 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white focus:outline-none focus:ring-2 focus:ring-white/30"
               aria-label="Close"
             >
               <X className="h-4 w-4" />

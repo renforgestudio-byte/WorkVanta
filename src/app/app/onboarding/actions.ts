@@ -1,11 +1,24 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { randomUUID } from "crypto";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createServerClient, supabaseConfigured } from "@/lib/supabase/server";
+import { setActiveWorkspaceCookie } from "@/lib/workspace-context";
+
+type CreateWorkspaceResult =
+  | { ok: true; workspaceId: string; redirectTo: string }
+  | { error: string };
+
+const optionalText = (max: number) =>
+  z.preprocess((value) => {
+    if (typeof value !== "string") return null;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }, z.string().max(max).nullable());
 
 const schema = z.object({
-  workspaceName: z.string().min(2).max(80),
+  workspaceName: z.string().trim().min(2).max(80),
   industry: z.enum([
     "real_estate",
     "contractor",
@@ -13,9 +26,10 @@ const schema = z.object({
     "healthcare",
     "other",
   ]),
-  fullName: z.string().min(1).max(120),
-  businessPhone: z.string().max(40).optional().nullable(),
-  website: z.string().max(200).optional().nullable(),
+  customIndustryLabel: optionalText(80),
+  fullName: z.string().trim().min(1).max(120),
+  businessPhone: optionalText(40),
+  website: optionalText(200),
 });
 
 function slugify(input: string) {
@@ -24,11 +38,20 @@ function slugify(input: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "")
     .slice(0, 40);
-  const suffix = Math.random().toString(36).slice(2, 6);
+  const suffix = randomUUID().replace(/-/g, "").slice(0, 8);
   return `${base || "workspace"}-${suffix}`;
 }
 
-export async function createWorkspaceAction(formData: FormData) {
+function workspaceCreationError(error: { code?: string; message?: string }) {
+  if (error.code === "23505") {
+    return "A workspace with that generated slug already exists. Please try again.";
+  }
+  return error.message ?? "Could not create workspace.";
+}
+
+export async function createWorkspaceAction(
+  formData: FormData
+): Promise<CreateWorkspaceResult> {
   if (!supabaseConfigured()) {
     return { error: "Supabase is not configured." };
   }
@@ -36,6 +59,7 @@ export async function createWorkspaceAction(formData: FormData) {
   const parsed = schema.safeParse({
     workspaceName: formData.get("workspace_name"),
     industry: formData.get("industry"),
+    customIndustryLabel: formData.get("custom_industry_label") || null,
     fullName: formData.get("full_name"),
     businessPhone: formData.get("business_phone") || null,
     website: formData.get("website") || null,
@@ -43,6 +67,10 @@ export async function createWorkspaceAction(formData: FormData) {
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  if (parsed.data.industry === "other" && !parsed.data.customIndustryLabel) {
+    return { error: "Please tell us what kind of business this is." };
   }
 
   const supabase = await createServerClient();
@@ -54,113 +82,35 @@ export async function createWorkspaceAction(formData: FormData) {
     return { error: "Not signed in." };
   }
 
-  // Ensure profile exists + name updated
-  await supabase
-    .from("profiles")
-    .upsert(
-      {
-        id: user.id,
-        email: user.email ?? "",
-        full_name: parsed.data.fullName,
-      },
-      { onConflict: "id" }
-    );
-
   const slug = slugify(parsed.data.workspaceName);
 
-  const { data: workspace, error: wsErr } = await supabase
-    .from("workspaces")
-    .insert({
-      name: parsed.data.workspaceName,
-      slug,
-      industry: parsed.data.industry,
-      owner_id: user.id,
+  const { data, error: rpcErr } = await supabase
+    .rpc("create_workspace_with_owner", {
+      p_name: parsed.data.workspaceName,
+      p_slug: slug,
+      p_industry: parsed.data.industry,
+      p_full_name: parsed.data.fullName,
+      p_business_type:
+        parsed.data.industry === "other"
+          ? parsed.data.customIndustryLabel
+          : null,
+      p_business_phone: parsed.data.businessPhone,
+      p_website: parsed.data.website,
     })
-    .select("id")
     .single();
 
-  if (wsErr || !workspace) {
-    return { error: wsErr?.message ?? "Could not create workspace." };
+  const workspace = data as { workspace_id: string } | null;
+  if (rpcErr || !workspace?.workspace_id) {
+    return { error: workspaceCreationError(rpcErr ?? {}) };
   }
 
-  await supabase.from("workspace_members").insert({
-    workspace_id: workspace.id,
-    user_id: user.id,
-    role: "owner",
-  });
+  // Open the brand-new workspace by default.
+  await setActiveWorkspaceCookie(workspace.workspace_id);
+  revalidatePath("/app");
 
-  await supabase.from("business_profiles").insert({
-    workspace_id: workspace.id,
-    business_name: parsed.data.workspaceName,
-    business_phone: parsed.data.businessPhone,
-    website: parsed.data.website,
-  });
-
-  // Default pipeline
-  const { data: pipeline } = await supabase
-    .from("pipelines")
-    .insert({
-      workspace_id: workspace.id,
-      name: defaultPipelineFor(parsed.data.industry),
-      is_default: true,
-    })
-    .select("id")
-    .single();
-
-  if (pipeline) {
-    const stages = defaultStagesFor(parsed.data.industry);
-    await supabase.from("pipeline_stages").insert(
-      stages.map((s, i) => ({
-        pipeline_id: pipeline.id,
-        workspace_id: workspace.id,
-        name: s.name,
-        position: i,
-        win_probability: s.probability,
-        color: s.color,
-      }))
-    );
-  }
-
-  redirect("/app");
-}
-
-function defaultPipelineFor(industry: string) {
-  switch (industry) {
-    case "real_estate":
-      return "Real Estate Pipeline";
-    case "contractor":
-      return "Contractor Pipeline";
-    default:
-      return "Sales Pipeline";
-  }
-}
-
-function defaultStagesFor(industry: string) {
-  if (industry === "real_estate") {
-    return [
-      { name: "New Lead", probability: 10, color: "#94A3B8" },
-      { name: "Qualified", probability: 25, color: "#2563EB" },
-      { name: "Showing Scheduled", probability: 40, color: "#5B2BFF" },
-      { name: "Offer", probability: 65, color: "#F59E0B" },
-      { name: "Under Contract", probability: 85, color: "#16C7D9" },
-      { name: "Closed", probability: 100, color: "#16A34A" },
-    ];
-  }
-  if (industry === "contractor") {
-    return [
-      { name: "Field Intake", probability: 10, color: "#94A3B8" },
-      { name: "Estimate Sent", probability: 30, color: "#2563EB" },
-      { name: "Proposal Review", probability: 50, color: "#5B2BFF" },
-      { name: "Contract Signed", probability: 75, color: "#F59E0B" },
-      { name: "In Production", probability: 90, color: "#16C7D9" },
-      { name: "Completed", probability: 100, color: "#16A34A" },
-    ];
-  }
-  return [
-    { name: "New", probability: 10, color: "#94A3B8" },
-    { name: "Qualified", probability: 25, color: "#2563EB" },
-    { name: "Proposal", probability: 50, color: "#5B2BFF" },
-    { name: "Negotiation", probability: 75, color: "#F59E0B" },
-    { name: "Won", probability: 100, color: "#16A34A" },
-  ];
+  return {
+    ok: true,
+    workspaceId: workspace.workspace_id,
+    redirectTo: `/app/${workspace.workspace_id}/dashboard`,
+  };
 }

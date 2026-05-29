@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createServerClient, supabaseConfigured } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getCurrentUser } from "@/lib/auth/session";
 import { env, isSuperAdminConfigured } from "@/lib/env";
 
 export interface SuperAdminContext {
@@ -29,14 +30,10 @@ export async function requireSuperAdmin(): Promise<SuperAdminContext> {
   if (!supabaseConfigured()) redirect("/setup-required");
   if (!isSuperAdminConfigured()) redirect("/setup-required?need=super_admin");
 
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
   const supabase = await createServerClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) redirect("/login");
-
   const expectedEmail = env.superAdminEmail.trim().toLowerCase();
   const actualEmail = (user.email ?? "").trim().toLowerCase();
 
@@ -148,21 +145,29 @@ export class SuperAdminError extends Error {
 export async function isCurrentUserSuperAdmin(): Promise<boolean> {
   if (!supabaseConfigured() || !isSuperAdminConfigured()) return false;
 
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  try {
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  if (!user?.email) return false;
-  if (user.email.trim().toLowerCase() !== env.superAdminEmail.trim().toLowerCase()) {
+    if (!user?.email) return false;
+    if (
+      user.email.trim().toLowerCase() !==
+      env.superAdminEmail.trim().toLowerCase()
+    ) {
+      return false;
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("is_super_admin")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    return Boolean(profile?.is_super_admin);
+  } catch {
+    // Conditional-UI helper — never throw into a render. Network failure ⇒ false.
     return false;
   }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_super_admin")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  return Boolean(profile?.is_super_admin);
 }

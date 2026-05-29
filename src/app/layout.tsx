@@ -28,8 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla adds
+          cz-shortcut-listen) mutate <body> before React hydrates. This silences
+          that benign attribute mismatch without hiding real ones in children. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

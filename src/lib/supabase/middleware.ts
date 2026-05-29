@@ -26,7 +26,12 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  try {
+    await supabase.auth.getUser();
+  } catch {
+    // A refresh/network failure here must not 500 every route. The per-route
+    // server guards re-validate the session and redirect as needed.
+  }
 
   return response;
 }

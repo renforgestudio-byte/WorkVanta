@@ -27,11 +27,13 @@ export function DataTable<T>({
   if (rows.length === 0) {
     return (
       <div className={cn("card overflow-hidden", className)}>
-        {empty ?? (
-          <div className="px-6 py-10 text-center text-sm text-brand-muted">
-            No records yet.
-          </div>
-        )}
+        <div className="bg-white">
+          {empty ?? (
+            <div className="px-6 py-10 text-center text-sm text-brand-muted">
+              No records yet.
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -60,7 +62,7 @@ export function DataTable<T>({
             {rows.map((row, idx) => (
               <tr
                 key={getRowKey ? getRowKey(row) : idx}
-                className="hover:bg-slate-50/60"
+                className="transition-colors hover:bg-slate-50/80"
               >
                 {columns.map((c) => (
                   <td

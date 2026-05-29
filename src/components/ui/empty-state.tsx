@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { AlertTriangle, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface EmptyStateProps {
@@ -19,12 +20,12 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-2xl border border-dashed border-brand-border bg-white px-6 py-14 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-dashed border-brand-border bg-white px-6 py-14 text-center",
         className
       )}
     >
       {icon ? (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-brand-blue">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50 text-brand-blue">
           {icon}
         </div>
       ) : null}
@@ -49,13 +50,13 @@ export function SetupRequiredState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+    <div className="rounded-lg border border-amber-200 bg-amber-50 p-5">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-          !
+        <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+          <AlertTriangle className="h-4 w-4" />
         </div>
         <div className="flex-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-amber-900">{title}</h3>
             <span className="pill bg-amber-100 text-amber-800">
               Requires setup
@@ -63,8 +64,44 @@ export function SetupRequiredState({
           </div>
           <p className="mt-1 text-sm text-amber-900/80">{description}</p>
           {action || cta ? (
-            <div className="mt-3">{action ?? <span className="text-sm font-medium text-amber-900 underline">{cta}</span>}</div>
+            <div className="mt-3">
+              {action ?? (
+                <span className="text-sm font-medium text-amber-900 underline">
+                  {cta}
+                </span>
+              )}
+            </div>
           ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function UpgradeRequiredState({
+  title = "Upgrade required",
+  description,
+  action,
+}: {
+  title?: string;
+  description: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="rounded-lg border border-violet-200 bg-violet-50 p-5">
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-white text-brand-violet ring-1 ring-violet-200">
+          <Sparkles className="h-4 w-4" />
+        </div>
+        <div className="flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-violet-950">{title}</h3>
+            <span className="pill bg-white text-brand-violet ring-1 ring-violet-200">
+              Plan gated
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-violet-950/80">{description}</p>
+          {action ? <div className="mt-3">{action}</div> : null}
         </div>
       </div>
     </div>

@@ -145,5 +145,7 @@ export async function createThread(formData: FormData): Promise<Result> {
     metadata: { channel: parsed.data.channel_type },
   });
   revalidatePath("/app/inbox");
+  revalidatePath("/app/messages");
+  revalidatePath("/app/messages/inbox");
   return { ok: true, id: threadId };
 }

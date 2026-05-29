@@ -37,3 +37,7 @@ export async function createServerClient() {
 export function supabaseConfigured(): boolean {
   return isSupabaseConfigured();
 }
+
+// Alias matching the canonical Supabase SSR naming. Prefer this name in new
+// code; `createServerClient` is retained for existing call sites.
+export { createServerClient as createServerSupabaseClient };

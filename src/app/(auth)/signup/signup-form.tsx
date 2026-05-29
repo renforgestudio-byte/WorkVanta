@@ -4,14 +4,21 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/browser";
+import { sanitizeNextPath } from "@/lib/auth/redirect-safe";
+import { resolvePostLoginRedirect } from "../actions";
 
-export function SignupForm({ disabled }: { disabled?: boolean }) {
+export function SignupForm({
+  disabled,
+  next,
+}: {
+  disabled?: boolean;
+  next?: string;
+}) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [pending, startTransition] = useTransition();
 
   async function onSubmit(e: React.FormEvent) {
@@ -21,37 +28,43 @@ export function SignupForm({ disabled }: { disabled?: boolean }) {
     startTransition(async () => {
       try {
         const supabase = getBrowserClient();
+        // After email confirmation, the callback route runs the post-auth
+        // resolver. We only pin a `next` when it's a safe internal path (e.g.
+        // an invite link) so the invitee lands back on the accept page.
+        const safeNext = sanitizeNextPath(next);
+        const callback = `${window.location.origin}/auth/callback`;
+        const emailRedirectTo = safeNext
+          ? `${callback}?next=${encodeURIComponent(safeNext)}`
+          : callback;
+
         const { data, error: err } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: { full_name: fullName },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/app/onboarding`,
+            emailRedirectTo,
           },
         });
         if (err) {
           setError(err.message);
           return;
         }
+        // No session means email confirmation is required.
         if (!data.session) {
-          setNeedsConfirmation(true);
+          const params = new URLSearchParams({ email });
+          if (safeNext) params.set("next", safeNext);
+          router.push(`/verify-email?${params.toString()}`);
           return;
         }
-        router.push("/app/onboarding");
+        // Confirmation disabled → already authenticated. Resolve destination
+        // (honors invite `next`, otherwise onboarding for a brand-new user).
+        const result = await resolvePostLoginRedirect(next);
+        router.push(result?.destination ?? "/app/onboarding");
         router.refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Sign up failed");
       }
     });
-  }
-
-  if (needsConfirmation) {
-    return (
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-        We sent a confirmation link to <strong>{email}</strong>. Click it to
-        activate your workspace.
-      </div>
-    );
   }
 
   return (

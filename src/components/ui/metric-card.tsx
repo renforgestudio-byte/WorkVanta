@@ -21,7 +21,12 @@ export function MetricCard({
   className,
 }: MetricCardProps) {
   return (
-    <div className={cn("kpi-card", className)}>
+    <div
+      className={cn(
+        "kpi-card relative overflow-hidden transition hover:-translate-y-0.5 hover:shadow-elevated",
+        className
+      )}
+    >
       <div className="flex items-start justify-between">
         <span className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
           {label}
@@ -37,11 +42,11 @@ export function MetricCard({
           </span>
         ) : null}
       </div>
-      <div className="text-2xl font-semibold tracking-tight text-brand-deep">
+      <div className="text-[26px] font-semibold leading-none tracking-tight text-brand-deep">
         {value}
       </div>
       {delta || hint ? (
-        <div className="flex items-center gap-2 text-xs text-brand-muted">
+        <div className="flex min-h-5 flex-wrap items-center gap-2 text-xs text-brand-muted">
           {delta ? (
             <span
               className={cn(

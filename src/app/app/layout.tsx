@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { createServerClient, supabaseConfigured } from "@/lib/supabase/server";
+import { supabaseConfigured } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +12,7 @@ export default async function AppLayout({
   if (!supabaseConfigured()) {
     redirect("/setup-required");
   }
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }

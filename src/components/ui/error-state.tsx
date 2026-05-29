@@ -31,11 +31,11 @@ function ErrorShell({
   } as const;
 
   return (
-    <div className={cn("rounded-2xl border p-5", tones[tone], className)}>
+    <div className={cn("rounded-lg border p-5", tones[tone], className)}>
       <div className="flex items-start gap-3">
         <div
           className={cn(
-            "mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl",
+            "mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg",
             iconTones[tone]
           )}
         >

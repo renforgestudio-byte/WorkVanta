@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
-import { createServerClient, supabaseConfigured } from "@/lib/supabase/server";
+import { supabaseConfigured } from "@/lib/supabase/server";
 import { listUserWorkspaces } from "@/lib/workspace-context";
+import { getCurrentUser } from "@/lib/auth/session";
 import { OnboardingForm } from "./onboarding-form";
 
 export const dynamic = "force-dynamic";
@@ -9,10 +10,7 @@ export default async function OnboardingPage() {
   if (!supabaseConfigured()) {
     redirect("/setup-required");
   }
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) {
     redirect("/login");

@@ -32,7 +32,12 @@ export function NotificationCenter({
   viewAllHref = "/app/notifications",
 }: NotificationCenterProps) {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -129,8 +134,11 @@ export function NotificationCenter({
                           {n.body}
                         </div>
                       ) : null}
-                      <div className="mt-0.5 text-[11px] text-brand-muted">
-                        {formatRelative(n.created_at)}
+                      <div
+                        className="mt-0.5 text-[11px] text-brand-muted"
+                        suppressHydrationWarning
+                      >
+                        {mounted ? formatRelative(n.created_at) : "\u00A0"}
                       </div>
                     </div>
                   </div>

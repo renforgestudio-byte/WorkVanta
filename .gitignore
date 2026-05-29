@@ -40,3 +40,4 @@ supabase/.temp/
 /coverage
 /playwright-report
 /test-results
+.agents/

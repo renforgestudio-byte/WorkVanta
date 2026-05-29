@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function SignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const sp = await searchParams;
   const configured = isSupabaseConfigured();
@@ -36,7 +36,7 @@ export default async function SignupPage({
         </div>
       ) : null}
 
-      <SignupForm disabled={!configured} />
+      <SignupForm disabled={!configured} next={sp.next} />
 
       <p className="text-center text-sm text-brand-muted">
         Already have an account?{" "}

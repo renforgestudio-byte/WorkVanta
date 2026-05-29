@@ -1,8 +1,11 @@
 import {
+  Activity,
   ArrowUpRight,
-  Briefcase,
+  BarChart3,
   CheckCircle2,
+  CircleDollarSign,
   ListTodo,
+  Plus,
   Target,
   Users,
 } from "lucide-react";
@@ -23,16 +26,48 @@ export default async function DashboardPage() {
     stats.openLeads + stats.openDeals > 0
       ? Math.round((stats.openDeals / (stats.openLeads + stats.openDeals)) * 100)
       : 0;
+  const taskCompletionPct =
+    stats.tasks > 0 ? Math.round((stats.tasksCompleted / stats.tasks) * 100) : 0;
+  const pipelineTotal = stats.openDealValue + stats.wonDealValue;
+  const workspaceIndustry = ctx.workspace.industry.replace(/_/g, " ");
+  const activityFormatter = new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Dashboard"
-        subtitle={`Welcome back to ${ctx.workspace.name}. Here's what's happening today.`}
+        eyebrow="Workspace dashboard"
+        title={ctx.workspace.name}
+        subtitle="A live operating view of your pipeline, tasks, contacts, and workspace activity."
+        meta={
+          <>
+            <span className="pill bg-white text-brand-muted ring-1 ring-brand-border">
+              {workspaceIndustry}
+            </span>
+            <span className="pill bg-emerald-50 text-emerald-700">
+              <CheckCircle2 className="h-3 w-3" />
+              Live data
+            </span>
+          </>
+        }
         actions={
-          <Link href="/app/tasks?create=task" className="btn-primary h-9 px-4 text-sm">
-            Quick Create
-          </Link>
+          <>
+            <Link href="/app/reports" className="btn-secondary h-9 px-3 text-sm">
+              <BarChart3 className="h-4 w-4" />
+              Reports
+            </Link>
+            <Link
+              href="/app/quick-create"
+              className="btn-primary h-9 px-3 text-sm"
+            >
+              <Plus className="h-4 w-4" />
+              Quick Create
+            </Link>
+          </>
         }
       />
 
@@ -40,7 +75,7 @@ export default async function DashboardPage() {
         <MetricCard
           label="Pipeline Value"
           value={formatCurrency(stats.openDealValue)}
-          icon={<Briefcase className="h-4 w-4" />}
+          icon={<CircleDollarSign className="h-4 w-4" />}
           iconBg="bg-blue-50 text-brand-blue"
           hint={`${stats.openDeals} open deals`}
         />
@@ -49,7 +84,7 @@ export default async function DashboardPage() {
           value={formatNumber(stats.tasks)}
           icon={<ListTodo className="h-4 w-4" />}
           iconBg="bg-violet-50 text-brand-violet"
-          hint={`${stats.tasksOverdue} overdue`}
+          hint={`${stats.tasksOverdue} overdue · ${taskCompletionPct}% complete`}
         />
         <MetricCard
           label="Contacts"
@@ -66,17 +101,22 @@ export default async function DashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="card lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
-            <h3 className="text-base font-semibold text-brand-deep">
-              Recent activity
-            </h3>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+        <div className="card overflow-hidden">
+          <div className="flex flex-col gap-2 border-b border-brand-border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-brand-deep">
+                Recent activity
+              </h2>
+              <p className="text-sm text-brand-muted">
+                Workspace events from real records as they happen.
+              </p>
+            </div>
             <Link
-              href="/app/reports"
-              className="inline-flex items-center gap-1 text-xs font-medium text-brand-blue"
+              href="/app/activity"
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue"
             >
-              View reports <ArrowUpRight className="h-3 w-3" />
+              View all <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="p-5">
@@ -85,24 +125,32 @@ export default async function DashboardPage() {
                 icon={<CheckCircle2 className="h-5 w-5" />}
                 title="No activity yet"
                 description="Activity from contacts, deals, and tasks will appear here."
+                className="border-0 bg-slate-50 py-12"
               />
             ) : (
               <ul className="divide-y divide-brand-border">
                 {stats.recentActivity.map((row) => (
                   <li
                     key={row.id as string}
-                    className="flex items-center justify-between py-3 text-sm"
+                    className="grid gap-3 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
                   >
-                    <div>
-                      <span className="font-medium text-brand-deep">
-                        {row.action}
-                      </span>{" "}
-                      <span className="text-brand-muted">
-                        on {row.entity_type}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-brand-blue ring-1 ring-brand-border">
+                        <Activity className="h-4 w-4" />
                       </span>
+                      <div className="min-w-0">
+                        <div className="truncate font-medium text-brand-deep">
+                          {row.action}
+                        </div>
+                        <div className="truncate text-brand-muted">
+                          {row.entity_type}
+                        </div>
+                      </div>
                     </div>
-                    <span className="text-xs text-brand-muted">
-                      {new Date(row.created_at as string).toLocaleString()}
+                    <span className="text-xs text-brand-muted sm:text-right">
+                      {activityFormatter.format(
+                        new Date(row.created_at as string)
+                      )}
                     </span>
                   </li>
                 ))}
@@ -111,44 +159,86 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        <InsightPanel title="Pipeline at a glance">
-          <BreakdownRow
-            label="Open value"
-            value={formatCurrency(stats.openDealValue)}
-            swatch="#2563EB"
-            percent={
-              stats.openDealValue + stats.wonDealValue > 0
-                ? (stats.openDealValue /
-                    (stats.openDealValue + stats.wonDealValue)) *
-                  100
-                : 0
-            }
-          />
-          <BreakdownRow
-            label="Won value"
-            value={formatCurrency(stats.wonDealValue)}
-            swatch="#16A34A"
-            percent={
-              stats.openDealValue + stats.wonDealValue > 0
-                ? (stats.wonDealValue /
-                    (stats.openDealValue + stats.wonDealValue)) *
-                  100
-                : 0
-            }
-          />
-          <BreakdownRow
-            label="Active leads"
-            value={formatNumber(stats.openLeads)}
-            swatch="#5B2BFF"
-          />
-          <Link
-            href="/app/pipeline"
-            className="block text-sm font-medium text-brand-blue"
-          >
-            Open pipeline →
-          </Link>
-        </InsightPanel>
+        <div className="space-y-6">
+          <InsightPanel title="Pipeline at a glance">
+            <BreakdownRow
+              label="Open value"
+              value={formatCurrency(stats.openDealValue)}
+              swatch="#2563EB"
+              percent={
+                pipelineTotal > 0 ? (stats.openDealValue / pipelineTotal) * 100 : 0
+              }
+            />
+            <BreakdownRow
+              label="Won value"
+              value={formatCurrency(stats.wonDealValue)}
+              swatch="#16A34A"
+              percent={
+                pipelineTotal > 0 ? (stats.wonDealValue / pipelineTotal) * 100 : 0
+              }
+            />
+            <BreakdownRow
+              label="Active leads"
+              value={formatNumber(stats.openLeads)}
+              swatch="#5B2BFF"
+            />
+            <Link
+              href="/app/crm/pipeline"
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue"
+            >
+              Open pipeline <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </InsightPanel>
+
+          <div className="card overflow-hidden">
+            <div className="border-b border-brand-border bg-slate-50/70 px-4 py-3">
+              <h2 className="text-sm font-semibold text-brand-deep">
+                Focus queue
+              </h2>
+            </div>
+            <div className="divide-y divide-brand-border">
+              <FocusRow
+                label="Overdue tasks"
+                value={formatNumber(stats.tasksOverdue)}
+                href="/app/tasks"
+              />
+              <FocusRow
+                label="Active leads"
+                value={formatNumber(stats.openLeads)}
+                href="/app/crm/leads"
+              />
+              <FocusRow
+                label="Open deals"
+                value={formatNumber(stats.openDeals)}
+                href="/app/crm/pipeline"
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+  );
+}
+
+function FocusRow({
+  label,
+  value,
+  href,
+}: {
+  label: string;
+  value: string;
+  href: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:bg-slate-50"
+    >
+      <span className="text-brand-muted">{label}</span>
+      <span className="inline-flex items-center gap-2 font-semibold text-brand-deep">
+        {value}
+        <ArrowUpRight className="h-3.5 w-3.5 text-brand-blue" />
+      </span>
+    </Link>
   );
 }

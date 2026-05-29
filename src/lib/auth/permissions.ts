@@ -116,7 +116,7 @@ export async function requirePermission(
 ): Promise<WorkspaceContext> {
   const ctx = await requireWorkspaceContext();
   if (!hasPermission(ctx.role, key)) {
-    redirect("/app?denied=1");
+    redirect(`/app/no-access?perm=${encodeURIComponent(key)}`);
   }
   return ctx;
 }

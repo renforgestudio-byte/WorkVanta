@@ -7,7 +7,10 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email/resend";
 import { createServerClient, supabaseConfigured } from "@/lib/supabase/server";
-import { requireWorkspaceContext } from "@/lib/workspace-context";
+import {
+  requireWorkspaceContext,
+  setActiveWorkspaceCookie,
+} from "@/lib/workspace-context";
 
 const inviteSchema = z.object({
   email: z.string().email(),
@@ -124,7 +127,18 @@ export async function acceptInviteAction(token: string): Promise<Result> {
     .update({ accepted_at: new Date().toISOString() })
     .eq("id", invite.id);
 
+  // Make the just-joined workspace the active one so the dashboard opens to it.
+  await setActiveWorkspaceCookie(invite.workspace_id as string);
+
   redirect("/app");
+}
+
+/**
+ * Named alias for the canonical helper requested by the auth flow spec.
+ * Delegates to acceptInviteAction (a server action exported above).
+ */
+export async function acceptWorkspaceInvite(token: string): Promise<Result> {
+  return acceptInviteAction(token);
 }
 
 function inviteEmailHtml({

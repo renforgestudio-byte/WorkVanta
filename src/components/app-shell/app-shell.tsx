@@ -25,7 +25,7 @@ export async function AppShell({ context, children }: AppShellProps) {
   const { notifications, unreadCount } = notificationsData;
 
   return (
-    <div className="flex min-h-screen bg-brand-background">
+    <div className="flex min-h-screen bg-brand-background text-brand-ink">
       <Sidebar
         workspace={context.workspace}
         workspaces={workspaces}
@@ -47,7 +47,12 @@ export async function AppShell({ context, children }: AppShellProps) {
             />
           }
         />
-        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+        <main
+          aria-label="Workspace content"
+          className="flex-1 px-4 py-5 md:px-6 md:py-7 xl:px-8"
+        >
+          <div className="mx-auto w-full max-w-[1600px]">{children}</div>
+        </main>
       </div>
       <CommandPalette />
       <AiLimitReachedModal />

@@ -3,8 +3,15 @@
 import { useState, useTransition } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/browser";
+import { sanitizeNextPath } from "@/lib/auth/redirect-safe";
 
-export function ResendVerificationForm({ defaultEmail }: { defaultEmail: string }) {
+export function ResendVerificationForm({
+  defaultEmail,
+  next,
+}: {
+  defaultEmail: string;
+  next?: string;
+}) {
   const [email, setEmail] = useState(defaultEmail);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -17,11 +24,17 @@ export function ResendVerificationForm({ defaultEmail }: { defaultEmail: string 
     startTransition(async () => {
       try {
         const supabase = getBrowserClient();
+        // The callback route runs the post-auth resolver; only pin a `next`
+        // when it's a safe internal path (e.g. an invite link).
+        const safeNext = sanitizeNextPath(next);
+        const callback = `${window.location.origin}/auth/callback`;
         const { error: err } = await supabase.auth.resend({
           type: "signup",
           email,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/app`,
+            emailRedirectTo: safeNext
+              ? `${callback}?next=${encodeURIComponent(safeNext)}`
+              : callback,
           },
         });
         if (err) {

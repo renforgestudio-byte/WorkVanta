@@ -9,7 +9,7 @@ export const metadata = { title: "Verify your email" };
 export default async function VerifyEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string; next?: string }>;
 }) {
   const sp = await searchParams;
   const configured = isSupabaseConfigured();
@@ -35,7 +35,7 @@ export default async function VerifyEmailPage({
       </div>
 
       {configured ? (
-        <ResendVerificationForm defaultEmail={sp.email ?? ""} />
+        <ResendVerificationForm defaultEmail={sp.email ?? ""} next={sp.next} />
       ) : (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <strong>Supabase not configured.</strong>

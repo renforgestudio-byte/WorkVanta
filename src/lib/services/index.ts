@@ -398,7 +398,7 @@ export async function listInboxThreads(workspaceId: string) {
   const { data } = await supabase
     .from("message_threads")
     .select(
-      "id,channel_type,subject,status,last_message_at,last_message_preview,unread_count"
+      "id,channel_type,subject,status,priority,is_read,last_message_at,last_message_preview,unread_count,assigned_to,related_entity_type,related_entity_id"
     )
     .eq("workspace_id", workspaceId)
     .is("deleted_at", null)

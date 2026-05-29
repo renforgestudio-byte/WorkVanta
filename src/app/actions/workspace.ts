@@ -1,10 +1,9 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerClient, supabaseConfigured } from "@/lib/supabase/server";
-import { ACTIVE_WORKSPACE_COOKIE } from "@/lib/workspace-context";
+import { setActiveWorkspaceCookie } from "@/lib/workspace-context";
 
 type Result = { error?: string; ok?: true };
 
@@ -31,14 +30,7 @@ export async function switchWorkspaceAction(
     return { error: "You are not a member of that workspace." };
   }
 
-  const cookieStore = await cookies();
-  cookieStore.set(ACTIVE_WORKSPACE_COOKIE, payload.workspace_id, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  await setActiveWorkspaceCookie(payload.workspace_id);
 
   revalidatePath("/app");
   redirect("/app");
