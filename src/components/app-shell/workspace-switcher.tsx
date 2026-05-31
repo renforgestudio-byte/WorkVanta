@@ -75,7 +75,7 @@ export function WorkspaceSwitcher({ workspaces, activeWorkspaceId }: Props) {
       {open ? (
         <div
           role="listbox"
-          className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-lg bg-white p-1 text-brand-ink shadow-elevated ring-1 ring-black/10"
+          className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-lg bg-brand-surface p-1 text-brand-ink shadow-elevated ring-1 ring-black/10"
         >
           {workspaces.length === 0 ? (
             <p className="px-3 py-2 text-xs text-brand-muted">
@@ -90,7 +90,7 @@ export function WorkspaceSwitcher({ workspaces, activeWorkspaceId }: Props) {
                 aria-selected={w.id === activeWorkspaceId}
                 onClick={() => pick(w.id)}
                 disabled={pending}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:opacity-50"
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-brand-subtle focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:opacity-50"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-brand-blue to-brand-violet text-[10px] font-semibold text-white">
@@ -114,7 +114,7 @@ export function WorkspaceSwitcher({ workspaces, activeWorkspaceId }: Props) {
           <div className="my-1 border-t border-brand-border" />
           <Link
             href="/app/onboarding"
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-brand-blue hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-brand-blue hover:bg-brand-subtle focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
           >
             <Plus className="h-4 w-4" />
             Create another workspace

@@ -120,7 +120,7 @@ function PageLink({
     "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm",
     current
       ? "bg-brand-blue text-white"
-      : "border border-brand-border bg-white text-brand-ink hover:bg-slate-50",
+      : "border border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-subtle",
     disabled && "pointer-events-none opacity-40"
   );
 

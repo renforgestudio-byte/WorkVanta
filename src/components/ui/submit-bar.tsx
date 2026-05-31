@@ -37,7 +37,7 @@ export function SubmitBar({
       className={cn(
         "flex flex-col-reverse gap-2 border-t border-brand-border pt-4 sm:flex-row sm:items-center sm:justify-end",
         sticky &&
-          "sticky bottom-0 -mx-5 -mb-5 bg-white px-5 pb-5 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6",
+          "sticky bottom-0 -mx-5 -mb-5 bg-brand-surface px-5 pb-5 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6",
         className
       )}
     >
@@ -45,7 +45,7 @@ export function SubmitBar({
       {cancelHref ? (
         <Link
           href={cancelHref}
-          className="inline-flex h-9 items-center justify-center rounded-lg border border-brand-border px-4 text-sm font-medium text-brand-ink hover:bg-slate-50"
+          className="inline-flex h-9 items-center justify-center rounded-lg border border-brand-border px-4 text-sm font-medium text-brand-ink hover:bg-brand-subtle"
         >
           {cancelLabel}
         </Link>

@@ -108,14 +108,14 @@ export function DashboardGettingStarted({
       </div>
 
       {/* Step grid */}
-      <ul className="grid grid-cols-1 gap-3 bg-slate-50/50 p-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 bg-brand-subtle/50 p-5 sm:grid-cols-2 lg:grid-cols-3">
         {STEPS.map((step) => {
           const Icon = step.icon;
           return (
             <li key={step.title}>
               <Link
                 href={step.href}
-                className="group relative flex h-full cursor-pointer items-start gap-3 overflow-hidden rounded-xl border border-brand-border bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand-blue/30 hover:shadow-elevated"
+                className="group relative flex h-full cursor-pointer items-start gap-3 overflow-hidden rounded-xl border border-brand-border bg-brand-surface p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand-blue/30 hover:shadow-elevated"
               >
                 <span
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${step.gradient}`}

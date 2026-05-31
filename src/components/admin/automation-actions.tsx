@@ -51,7 +51,7 @@ export function AutomationActions({ ruleId, enabled, canManage }: Props) {
         type="button"
         onClick={run}
         disabled={!enabled || pending}
-        className="inline-flex h-7 items-center gap-1 rounded-md border border-brand-border px-2 text-xs hover:bg-slate-50 disabled:opacity-50"
+        className="inline-flex h-7 items-center gap-1 rounded-md border border-brand-border px-2 text-xs hover:bg-brand-subtle disabled:opacity-50"
         title={enabled ? "Run now" : "Enable to run"}
       >
         {pending ? (

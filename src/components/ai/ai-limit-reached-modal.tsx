@@ -96,7 +96,7 @@ function ModalBody({
     >
       <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm" />
       <div
-        className="relative w-full max-w-md overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated"
+        className="relative w-full max-w-md overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-elevated"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-brand-border px-5 py-4">
@@ -138,7 +138,7 @@ function ModalBody({
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-brand-border bg-slate-50 px-5 py-3 sm:flex-row sm:justify-end">
+        <div className="flex flex-col gap-2 border-t border-brand-border bg-brand-subtle px-5 py-3 sm:flex-row sm:justify-end">
           <Link
             href="/app/billing/usage"
             className="btn-secondary h-9 px-3 text-sm"

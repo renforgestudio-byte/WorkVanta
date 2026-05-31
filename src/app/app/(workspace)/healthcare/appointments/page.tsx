@@ -2,7 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Badge } from "@/components/ui/badge";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
 import { listAppointments } from "@/lib/services/verticals";
@@ -20,8 +20,9 @@ interface Row {
   provider_name: string | null;
 }
 
-export default async function AppointmentsPage() {
+export default async function AppointmentsPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireWorkspaceContext();
+  const sp = searchParams ? await searchParams : {};
   const rows = (await listAppointments(ctx.workspace.id)) as unknown as Row[];
 
   const scheduled = rows.filter((r) => r.status === "scheduled" || r.status === "confirmed").length;
@@ -87,6 +88,7 @@ export default async function AppointmentsPage() {
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by patient, provider, type…"
         pageSize={25}
         scope="healthcare-appointments"

@@ -22,7 +22,7 @@ export function CmsFallbackPage({
     <div className="bg-[linear-gradient(180deg,#F8FAFC_0%,#FFFFFF_54%,#F8FAFC_100%)]">
       <div className="container grid min-h-[520px] max-w-6xl items-center gap-10 py-20 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold text-brand-blue shadow-sm">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-brand-surface px-3 py-1 text-xs font-semibold text-brand-blue shadow-sm">
             <FileText className="h-3.5 w-3.5" />
             {slug} page
           </div>
@@ -50,7 +50,7 @@ export function CmsFallbackPage({
             "Vertical modules for service businesses",
             "Billing, AI, reporting, and security surfaces",
           ].map((item) => (
-            <div key={item} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+            <div key={item} className="rounded-lg border border-brand-border bg-brand-surface p-4 shadow-sm">
               <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-brand-violet">
                 <Sparkles className="h-4 w-4" />
               </div>

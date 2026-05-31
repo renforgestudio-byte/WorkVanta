@@ -76,7 +76,7 @@ export function DropdownContent({ children, className }: { children: React.React
     <div
       ref={ctx.contentRef}
       role="menu"
-      className={className ?? "absolute left-0 top-full z-40 mt-2 w-48 rounded border bg-white p-2 shadow-elevated"}
+      className={className ?? "absolute left-0 top-full z-40 mt-2 w-48 rounded border bg-brand-surface p-2 shadow-elevated"}
     >
       {children}
     </div>

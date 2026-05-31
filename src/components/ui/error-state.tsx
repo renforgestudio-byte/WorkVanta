@@ -20,7 +20,7 @@ function ErrorShell({
   const tones = {
     red: "border-red-200 bg-red-50 text-red-900",
     amber: "border-amber-200 bg-amber-50 text-amber-900",
-    slate: "border-slate-200 bg-slate-50 text-slate-900",
+    slate: "border-brand-border bg-brand-subtle text-slate-900",
     blue: "border-blue-200 bg-blue-50 text-blue-900",
   } as const;
   const iconTones = {

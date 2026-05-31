@@ -45,7 +45,7 @@ export function FilterBar({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-2 rounded-xl border border-brand-border bg-white p-3",
+        "flex flex-wrap items-center gap-2 rounded-xl border border-brand-border bg-brand-surface p-3",
         className
       )}
     >

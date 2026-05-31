@@ -6,6 +6,8 @@
   :root {
     --background: 248 250 252;
     --surface: 255 255 255;
+    --subtle: 248 250 252;
+    --deep: 7 26 51;
     --ink: 15 23 42;
     --muted: 100 116 139;
     --border: 226 232 240;
@@ -15,9 +17,21 @@
     --sidebar-bg: 6 22 45;
   }
 
+  /* Dark theme — activated by data-theme="dark" on the app shell.
+     Only the surface/text/border tokens flip; brand accents stay constant. */
+  [data-theme="dark"] {
+    --background: 2 6 23;     /* slate-950 */
+    --surface: 15 23 42;      /* slate-900 */
+    --subtle: 30 41 59;       /* slate-800 */
+    --deep: 248 250 252;      /* near-white headings */
+    --ink: 226 232 240;       /* slate-200 body text */
+    --muted: 148 163 184;     /* slate-400 muted text */
+    --border: 30 41 59;       /* slate-800 borders */
+  }
+
   html, body {
     background:
-      linear-gradient(180deg, rgba(248,250,252,1) 0%, rgba(255,255,255,1) 42%, rgba(248,250,252,1) 100%);
+      linear-gradient(180deg, rgb(var(--background)) 0%, rgb(var(--surface)) 42%, rgb(var(--background)) 100%);
     color: rgb(var(--ink));
     font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
       Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -41,70 +55,133 @@
 }
 
 @layer components {
+  /* ── Cards ── */
   .card {
-    @apply rounded-lg border border-slate-200/80 bg-white shadow-card;
+    @apply rounded-xl border border-brand-border bg-brand-surface shadow-card;
   }
 
   .kpi-card {
     @apply card flex flex-col gap-3 p-5;
   }
 
+  /* ── Data table ── */
   .data-table {
-    @apply w-full min-w-[720px] text-left text-sm;
+    @apply w-full min-w-[640px] text-left text-sm;
+  }
+
+  .data-table thead {
+    @apply sticky top-0 z-10;
   }
 
   .data-table th {
-    @apply border-b border-brand-border bg-slate-50/90 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-brand-muted;
+    @apply border-b border-brand-border bg-brand-subtle/95 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-brand-muted;
+  }
+
+  .data-table th:first-child {
+    @apply pl-5;
+  }
+
+  .data-table th:last-child {
+    @apply pr-5;
   }
 
   .data-table td {
-    @apply border-b border-brand-border px-4 py-3.5 align-middle text-brand-ink;
+    @apply border-b border-brand-border/60 px-4 py-3.5 align-middle text-sm text-brand-ink;
   }
 
+  .data-table td:first-child {
+    @apply pl-5;
+  }
+
+  .data-table td:last-child {
+    @apply pr-5;
+  }
+
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .data-table tbody tr {
+    @apply transition-colors duration-100;
+  }
+
+  .data-table tbody tr:hover td {
+    @apply bg-brand-subtle/70;
+  }
+
+  /* ── Pill / badge ── */
   .pill {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
 
+  /* ── Inputs ── */
   .input {
-    @apply w-full rounded-lg border border-brand-border bg-white px-3 py-2 text-sm placeholder:text-slate-400 transition focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20;
+    @apply w-full rounded-lg border border-brand-border bg-brand-surface px-3 py-2 text-sm text-brand-ink placeholder:text-brand-muted/70 transition focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20;
   }
 
+  /* ── Buttons ── */
   .btn {
-    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition duration-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/25 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-gradient-to-r from-brand-blue to-brand-violet text-white shadow-sm hover:-translate-y-px hover:shadow-elevated;
+    @apply btn bg-gradient-to-r from-brand-blue to-brand-violet text-white shadow-sm hover:-translate-y-px hover:shadow-elevated active:translate-y-0;
   }
 
   .btn-secondary {
-    @apply btn border border-brand-border bg-white text-brand-ink shadow-sm hover:-translate-y-px hover:border-brand-blue/40 hover:bg-slate-50;
+    @apply btn border border-brand-border bg-brand-surface text-brand-ink shadow-sm hover:-translate-y-px hover:border-brand-blue/40 hover:bg-brand-subtle active:translate-y-0;
   }
 
   .btn-ghost {
-    @apply btn text-brand-ink hover:bg-slate-100;
+    @apply btn text-brand-ink hover:bg-brand-subtle;
   }
 
+  /* ── Layout helpers ── */
   .section-eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand-blue;
   }
 
   .surface-panel {
-    @apply rounded-lg border border-slate-200/80 bg-white shadow-card;
+    @apply rounded-xl border border-slate-200/80 bg-white shadow-card;
   }
 
   .dashboard-band {
-    @apply rounded-lg border border-white/10 bg-brand-navy text-white shadow-elevated;
+    @apply rounded-xl border border-white/10 bg-brand-navy text-white shadow-elevated;
   }
 
   .skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-deep focus:shadow-elevated;
   }
+
+  /* ── Status dot indicator ── */
+  .status-dot {
+    @apply inline-block h-2 w-2 rounded-full;
+  }
+
+  .status-dot-green {
+    @apply status-dot bg-emerald-500;
+  }
+
+  .status-dot-amber {
+    @apply status-dot bg-amber-500;
+  }
+
+  .status-dot-red {
+    @apply status-dot bg-red-500;
+  }
+
+  .status-dot-blue {
+    @apply status-dot bg-brand-blue;
+  }
+
+  .status-dot-slate {
+    @apply status-dot bg-slate-400;
+  }
 }
 
 @layer utilities {
   .scroll-fade-mask {
-    mask-image: linear-gradient(180deg, rgba(0,0,0,1) 92%, rgba(0,0,0,0));
+    mask-image: linear-gradient(180deg, rgba(0,0,0,1) 90%, rgba(0,0,0,0));
   }
 
   .text-gradient-brand {
@@ -123,5 +200,45 @@
 
   .shadow-glow-blue {
     box-shadow: 0 0 40px -8px rgba(37, 99, 235, 0.35);
+  }
+
+  /* Transparent white backgrounds used in sidebar */
+  .bg-white\/8 {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .ring-white\/8 {
+    --tw-ring-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 1px var(--tw-ring-color);
+  }
+
+  .border-white\/8 {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* ── User accessibility preferences (Settings → Preferences) ──
+   Driven by data attributes set on the app shell from user_preferences. */
+@layer utilities {
+  /* Reduced motion: disable animations + transitions across the app subtree */
+  [data-reduce-motion="true"] *,
+  [data-reduce-motion="true"] *::before,
+  [data-reduce-motion="true"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* High contrast: darken muted text and strengthen borders for legibility */
+  [data-high-contrast="true"] {
+    --muted: 51 65 85; /* slate-600 → slate-700-ish for stronger contrast */
+    --border: 148 163 184; /* slate-300 → slate-400 */
+  }
+  [data-high-contrast="true"] .text-brand-muted {
+    color: rgb(51 65 85);
+  }
+  [data-high-contrast="true"] .border-brand-border {
+    border-color: rgb(148 163 184);
   }
 }

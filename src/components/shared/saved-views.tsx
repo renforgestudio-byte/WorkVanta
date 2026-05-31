@@ -199,7 +199,7 @@ export function SavedViews({
               "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition",
               activeId === view.id
                 ? "border-brand-blue bg-brand-blue/10 text-brand-deep"
-                : "border-brand-border bg-white text-brand-ink hover:bg-slate-50"
+                : "border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-subtle"
             )}
           >
             {view.is_shared ? (
@@ -221,7 +221,7 @@ export function SavedViews({
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition",
                 activeId === view.id
                   ? "border-brand-blue bg-brand-blue/10 text-brand-deep"
-                  : "border-brand-border bg-white text-brand-ink hover:bg-slate-50"
+                  : "border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-subtle"
               )}
             >
               {view.is_shared ? (
@@ -241,7 +241,7 @@ export function SavedViews({
               </span>
             </DropdownTrigger>
 
-            <DropdownContent className="absolute left-0 top-full z-40 mt-2 w-48 rounded border bg-white p-2 shadow-elevated transition transform duration-150 ease-out origin-top-left">
+            <DropdownContent className="absolute left-0 top-full z-40 mt-2 w-48 rounded border bg-brand-surface p-2 shadow-elevated transition transform duration-150 ease-out origin-top-left">
               {editingId === view.id ? (
                 <div className="flex items-center gap-2">
                   <input
@@ -349,7 +349,7 @@ function SaveViewPopover({
   return (
     <div
       ref={ref}
-      className="z-30 inline-flex items-center gap-2 rounded-lg border border-brand-border bg-white p-2 shadow-elevated"
+      className="z-30 inline-flex items-center gap-2 rounded-lg border border-brand-border bg-brand-surface p-2 shadow-elevated"
     >
       <input
         autoFocus

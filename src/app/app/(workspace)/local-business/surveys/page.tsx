@@ -1,12 +1,23 @@
-import { ModuleRouteState } from "@/components/ui/module-route-state";
+import { ModuleDataPage } from "@/components/modules/module-data-page";
+
+export const metadata = { title: "Surveys" };
 
 export default function SurveysPage() {
   return (
-    <ModuleRouteState
+    <ModuleDataPage
       title="Surveys"
-      description="Survey workflows need form routing and response aggregation before production data can appear."
+      subtitle="Customer survey definitions and response counts from Supabase."
+      table="surveys"
+      titleField="title"
+      fields={[
+        { key: "status", label: "Status", type: "status" },
+        { key: "response_count", label: "Responses" },
+        { key: "description", label: "Description" },
+        { key: "created_at", label: "Created", type: "datetime" },
+      ]}
+      emptyTitle="No surveys yet"
+      emptyDescription="Create surveys to collect CSAT, NPS, and service feedback."
       backHref="/app/local-business/feedback"
-      backLabel="Back to feedback"
     />
   );
 }

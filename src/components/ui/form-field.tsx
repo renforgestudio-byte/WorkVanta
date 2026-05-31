@@ -136,8 +136,8 @@ export function FileUploadField({
         aria-invalid={Boolean(error) || undefined}
         className={cn(
           "block w-full text-sm text-brand-ink",
-          "file:mr-3 file:rounded-md file:border file:border-brand-border file:bg-white file:px-3 file:py-1.5",
-          "file:text-sm file:font-medium file:text-brand-ink hover:file:bg-slate-50",
+          "file:mr-3 file:rounded-md file:border file:border-brand-border file:bg-brand-surface file:px-3 file:py-1.5",
+          "file:text-sm file:font-medium file:text-brand-ink hover:file:bg-brand-subtle",
           error && "text-red-700"
         )}
       />

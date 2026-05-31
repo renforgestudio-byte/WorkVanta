@@ -63,7 +63,7 @@ export function QuickCreateButton() {
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated"
+          className="absolute right-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-elevated"
         >
           <ul className="py-1">
             {ITEMS.map((item) => {
@@ -74,7 +74,7 @@ export function QuickCreateButton() {
                     href={item.href}
                     role="menuitem"
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-brand-ink hover:bg-slate-50"
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-brand-ink hover:bg-brand-subtle"
                   >
                     <Icon className="h-4 w-4 text-brand-muted" />
                     <span>{item.label}</span>

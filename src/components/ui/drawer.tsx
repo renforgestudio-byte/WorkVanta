@@ -85,7 +85,7 @@ export function Drawer({
       />
       <div
         className={cn(
-          "absolute right-0 top-0 flex h-full w-full flex-col bg-white shadow-2xl transition-transform duration-200 ease-out",
+          "absolute right-0 top-0 flex h-full w-full flex-col bg-brand-surface shadow-2xl transition-transform duration-200 ease-out",
           widths[width],
           open ? "translate-x-0" : "translate-x-full"
         )}
@@ -101,7 +101,7 @@ export function Drawer({
             ref={closeBtn}
             type="button"
             onClick={close}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-border text-brand-muted hover:bg-slate-50"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-border text-brand-muted hover:bg-brand-subtle"
             aria-label="Close"
           >
             <X className="h-4 w-4" />

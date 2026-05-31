@@ -128,7 +128,7 @@ export function AiProviderConfigPanel({
   const statusBadge = (() => {
     if (!existing)
       return (
-        <span className="rounded-full border border-brand-border bg-slate-50 px-2 py-0.5 text-[11px] text-brand-muted">
+        <span className="rounded-full border border-brand-border bg-brand-subtle px-2 py-0.5 text-[11px] text-brand-muted">
           Not configured
         </span>
       );
@@ -153,7 +153,7 @@ export function AiProviderConfigPanel({
         </span>
       );
     return (
-      <span className="rounded-full bg-slate-50 px-2 py-0.5 text-[11px] text-brand-muted">
+      <span className="rounded-full bg-brand-subtle px-2 py-0.5 text-[11px] text-brand-muted">
         {existing.status.replace("_", " ")}
       </span>
     );
@@ -292,7 +292,7 @@ export function AiProviderConfigPanel({
         ) : null}
       </div>
 
-      <footer className="flex items-center justify-end gap-2 border-t border-brand-border bg-slate-50 px-5 py-3">
+      <footer className="flex items-center justify-end gap-2 border-t border-brand-border bg-brand-subtle px-5 py-3">
         {existing ? (
           <>
             <button

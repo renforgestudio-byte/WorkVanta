@@ -20,7 +20,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-dashed border-brand-border bg-white px-6 py-14 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-dashed border-brand-border bg-brand-surface px-6 py-14 text-center",
         className
       )}
     >
@@ -90,13 +90,13 @@ export function UpgradeRequiredState({
   return (
     <div className="rounded-lg border border-violet-200 bg-violet-50 p-5">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-white text-brand-violet ring-1 ring-violet-200">
+        <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-brand-surface text-brand-violet ring-1 ring-violet-200">
           <Sparkles className="h-4 w-4" />
         </div>
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-violet-950">{title}</h3>
-            <span className="pill bg-white text-brand-violet ring-1 ring-violet-200">
+            <span className="pill bg-brand-surface text-brand-violet ring-1 ring-violet-200">
               Plan gated
             </span>
           </div>
@@ -122,7 +122,7 @@ export function PermissionDeniedBlock({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-dashed border-brand-border bg-white px-6 py-14 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-dashed border-brand-border bg-brand-surface px-6 py-14 text-center",
         className
       )}
     >

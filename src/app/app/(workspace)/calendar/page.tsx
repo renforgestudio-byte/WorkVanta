@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { InsightPanel } from "@/components/ui/insight-panel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -77,14 +77,14 @@ export default async function CalendarPage({
             <div className="flex items-center gap-2">
               <Link
                 href={`?month=${prev}`}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-border hover:bg-slate-50"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-border hover:bg-brand-subtle"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Link>
               <div className="font-semibold text-brand-deep">{monthLabel}</div>
               <Link
                 href={`?month=${next}`}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-border hover:bg-slate-50"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-border hover:bg-brand-subtle"
               >
                 <ChevronRight className="h-4 w-4" />
               </Link>
@@ -96,7 +96,7 @@ export default async function CalendarPage({
               Today
             </Link>
           </div>
-          <div className="grid grid-cols-7 border-b border-brand-border bg-slate-50 text-xs font-medium uppercase tracking-wide text-brand-muted">
+          <div className="grid grid-cols-7 border-b border-brand-border bg-brand-subtle text-xs font-medium uppercase tracking-wide text-brand-muted">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
               <div key={d} className="px-2 py-2 text-center">
                 {d}
@@ -108,7 +108,7 @@ export default async function CalendarPage({
               <div
                 key={i}
                 className={`min-h-[100px] border-b border-r border-brand-border p-1.5 ${
-                  cell.isOtherMonth ? "bg-slate-50/40" : "bg-white"
+                  cell.isOtherMonth ? "bg-brand-subtle/40" : "bg-brand-surface"
                 }`}
               >
                 <div

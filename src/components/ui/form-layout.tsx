@@ -49,7 +49,7 @@ export function FormSection({
   return (
     <section
       className={cn(
-        "grid gap-4 rounded-2xl border border-brand-border bg-white p-5 lg:grid-cols-[260px_1fr] lg:gap-8 lg:p-6",
+        "grid gap-4 rounded-2xl border border-brand-border bg-brand-surface p-5 lg:grid-cols-[260px_1fr] lg:gap-8 lg:p-6",
         className
       )}
     >

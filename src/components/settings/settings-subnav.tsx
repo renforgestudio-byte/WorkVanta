@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { key: "general", label: "General", href: "/app/settings" },
+  { key: "overview", label: "Overview", href: "/app/settings" },
+  { key: "general", label: "General", href: "/app/settings/general" },
   { key: "profile", label: "Profile", href: "/app/settings/profile" },
   { key: "workspace", label: "Workspace", href: "/app/settings/workspace" },
   { key: "team", label: "Users & Roles", href: "/app/settings/team" },
   { key: "security", label: "Security", href: "/app/settings/security" },
+  { key: "notifications", label: "Notifications", href: "/app/settings/notifications" },
   { key: "preferences", label: "Preferences", href: "/app/settings/preferences" },
   { key: "integrations", label: "Integrations", href: "/app/settings/integrations" },
   { key: "ai", label: "AI Provider", href: "/app/settings/ai-provider" },

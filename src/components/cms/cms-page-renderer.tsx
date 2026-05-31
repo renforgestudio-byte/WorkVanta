@@ -372,7 +372,7 @@ async function FaqAccordionBlock({ content }: { content: z.infer<typeof FAS> }) 
       ) : null}
       <div className="mt-8 space-y-2">
         {rows.map((r) => (
-          <details key={r.id} className="group rounded-xl border border-brand-border bg-white p-4">
+          <details key={r.id} className="group rounded-xl border border-brand-border bg-brand-surface p-4">
             <summary className="cursor-pointer list-none text-base font-medium text-brand-deep">
               <span className="inline-flex items-center gap-2">
                 <span className="text-brand-violet transition-transform group-open:rotate-90">›</span>
@@ -396,7 +396,7 @@ function CtaSectionBlock({ content }: { content: z.infer<typeof CSS> }) {
     content.tone === "dark"
       ? "bg-brand-navy text-white"
       : content.tone === "neutral"
-        ? "bg-white text-brand-deep border border-brand-border"
+        ? "bg-brand-surface text-brand-deep border border-brand-border"
         : "bg-gradient-to-r from-brand-violet to-brand-blue text-white";
   const subText = content.tone === "neutral" ? "text-brand-muted" : "text-white/85";
   return (
@@ -412,7 +412,7 @@ function CtaSectionBlock({ content }: { content: z.infer<typeof CSS> }) {
             className={
               content.tone === "neutral"
                 ? "btn-primary h-11 px-5 text-sm"
-                : "inline-flex h-11 items-center justify-center rounded-lg bg-white px-5 text-sm font-medium text-brand-deep hover:bg-slate-100"
+                : "inline-flex h-11 items-center justify-center rounded-lg bg-brand-surface px-5 text-sm font-medium text-brand-deep hover:bg-slate-100"
             }
           >
             {content.primary_cta.label}
@@ -660,7 +660,7 @@ async function ContactFormBlock({ content }: { content: z.infer<typeof CFS> }) {
       {content.body ? (
         <p className="mx-auto mt-2 max-w-xl text-center text-brand-muted">{content.body}</p>
       ) : null}
-      <div className="mt-8 rounded-2xl border border-brand-border bg-white p-6">
+      <div className="mt-8 rounded-2xl border border-brand-border bg-brand-surface p-6">
         {usable && fields.length > 0 ? (
           <PublicContactForm
             slug={content.form_slug}

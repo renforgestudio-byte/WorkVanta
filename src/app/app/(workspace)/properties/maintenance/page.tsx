@@ -2,7 +2,7 @@ import { Wrench } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Badge } from "@/components/ui/badge";
 import { AdminDrawer } from "@/components/admin/admin-drawer";
 import { AdminForm } from "@/components/admin/admin-form";
@@ -25,8 +25,8 @@ interface Row {
   property_name: string | null;
 }
 
-export default async function MaintenancePage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
-  await searchParams;
+export default async function MaintenancePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = ((await searchParams) ?? {}) as Record<string, string | string[] | undefined>;
   const ctx = await requireWorkspaceContext();
   const rows = (await listMaintenance(ctx.workspace.id)) as unknown as Row[];
 
@@ -93,6 +93,7 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by title or property…"
         pageSize={25}
         scope="properties-maintenance"

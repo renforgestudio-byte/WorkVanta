@@ -2,7 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Badge } from "@/components/ui/badge";
 import { formatNumber } from "@/lib/utils";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -19,8 +19,9 @@ interface Row {
   property_name: string | null;
 }
 
-export default async function ShowingsPage() {
+export default async function ShowingsPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireWorkspaceContext();
+  const sp = searchParams ? await searchParams : {};
   const rows = (await listShowings(ctx.workspace.id)) as unknown as Row[];
 
   const scheduled = rows.filter((r) => r.status === "scheduled" || r.status === "confirmed").length;
@@ -74,6 +75,7 @@ export default async function ShowingsPage() {
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by property or feedback…"
         pageSize={25}
         scope="properties-showings"

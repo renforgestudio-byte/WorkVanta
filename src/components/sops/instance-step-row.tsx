@@ -46,7 +46,7 @@ export function InstanceStepRow({
       className={`flex items-start gap-3 rounded-lg border p-3 transition-colors ${
         optimistic
           ? "border-emerald-200 bg-emerald-50/40"
-          : "border-brand-border bg-white"
+          : "border-brand-border bg-brand-surface"
       }`}
     >
       <button
@@ -56,7 +56,7 @@ export function InstanceStepRow({
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
           optimistic
             ? "border-emerald-600 bg-emerald-600 text-white"
-            : "border-brand-border bg-white text-transparent hover:border-brand-blue"
+            : "border-brand-border bg-brand-surface text-transparent hover:border-brand-blue"
         }`}
         aria-label={optimistic ? "Mark incomplete" : "Mark complete"}
       >

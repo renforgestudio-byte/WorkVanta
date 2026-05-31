@@ -103,14 +103,14 @@ export function CrmActivityLog({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-border bg-white px-2.5 text-xs font-medium text-brand-ink hover:bg-slate-50"
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs font-medium text-brand-ink hover:bg-brand-subtle"
         >
           <Plus className="h-3.5 w-3.5" /> Log activity
         </button>
       </div>
 
       {open ? (
-        <div className="space-y-2 rounded-xl border border-brand-border bg-slate-50 p-3">
+        <div className="space-y-2 rounded-xl border border-brand-border bg-brand-subtle p-3">
           <div className="flex flex-wrap gap-1">
             {TYPES.map((t) => {
               const Icon = t.icon;
@@ -122,7 +122,7 @@ export function CrmActivityLog({
                   className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ${
                     type === t.value
                       ? "bg-brand-violet text-white"
-                      : "bg-white text-brand-ink hover:bg-slate-100"
+                      : "bg-brand-surface text-brand-ink hover:bg-slate-100"
                   }`}
                 >
                   <Icon className="h-3 w-3" />

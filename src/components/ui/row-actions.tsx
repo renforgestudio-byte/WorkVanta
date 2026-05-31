@@ -59,7 +59,7 @@ export function RowActions({
         aria-expanded={open}
         aria-label={triggerLabel}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-border bg-white text-brand-ink hover:bg-slate-50"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-subtle"
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
@@ -67,7 +67,7 @@ export function RowActions({
         <div
           role="menu"
           className={cn(
-            "absolute z-30 mt-1 w-44 overflow-hidden rounded-lg border border-brand-border bg-white shadow-elevated",
+            "absolute z-30 mt-1 w-44 overflow-hidden rounded-lg border border-brand-border bg-brand-surface shadow-elevated",
             align === "right" ? "right-0 top-full" : "left-0 top-full"
           )}
         >
@@ -79,7 +79,7 @@ export function RowActions({
                   ? "cursor-not-allowed text-brand-muted"
                   : action.destructive
                     ? "text-red-700 hover:bg-red-50"
-                    : "text-brand-ink hover:bg-slate-50"
+                    : "text-brand-ink hover:bg-brand-subtle"
               );
               const content = (
                 <>

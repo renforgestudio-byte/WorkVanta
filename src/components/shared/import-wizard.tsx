@@ -184,7 +184,7 @@ export function ImportWizard({
     >
       <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm" />
       <div
-        className="relative w-full max-w-2xl overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated"
+        className="relative w-full max-w-2xl overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-elevated"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-brand-border px-5 py-3">
@@ -263,7 +263,7 @@ export function ImportWizard({
         </div>
 
         {step !== "done" ? (
-          <div className="flex items-center justify-between gap-2 border-t border-brand-border bg-slate-50 px-5 py-3">
+          <div className="flex items-center justify-between gap-2 border-t border-brand-border bg-brand-subtle px-5 py-3">
             <button
               type="button"
               onClick={() => {
@@ -328,7 +328,7 @@ function UploadStep({
   return (
     <div>
       <label
-        className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-border bg-slate-50 px-6 py-8 text-center hover:border-brand-blue/60 hover:bg-brand-blue/5"
+        className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-border bg-brand-subtle px-6 py-8 text-center hover:border-brand-blue/60 hover:bg-brand-blue/5"
       >
         <Upload className="h-6 w-6 text-brand-muted" />
         <div className="text-sm font-medium text-brand-ink">
@@ -383,7 +383,7 @@ function MapStep({
       </p>
       <div className="overflow-hidden rounded-lg border border-brand-border">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-xs text-brand-muted">
+          <thead className="bg-brand-subtle text-xs text-brand-muted">
             <tr>
               <th className="px-3 py-2 text-left">CSV column</th>
               <th className="px-3 py-2 text-left">Sample</th>
@@ -485,7 +485,7 @@ function ConfirmStep({
           ))}
         </ul>
       </div>
-      <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-brand-muted">
+      <div className="rounded-lg bg-brand-subtle px-3 py-2 text-xs text-brand-muted">
         Rows are saved to the import_jobs table. The import worker creates the
         actual records (entity creation runs in Phase 5+).
       </div>
@@ -514,7 +514,7 @@ function DoneStep({
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900">
         <div className="font-semibold">Import queued.</div>
         <div className="text-xs">
-          Job <code className="rounded bg-white px-1 py-0.5">{job.id.slice(0, 8)}</code>
+          Job <code className="rounded bg-brand-surface px-1 py-0.5">{job.id.slice(0, 8)}</code>
           {" · "}status: <span className="capitalize">{job.status}</span>
           {" · "}
           {job.total_rows ?? 0} rows captured.

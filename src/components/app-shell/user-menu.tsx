@@ -48,7 +48,7 @@ export function UserMenu({ user, role, showSuperAdminLink }: UserMenuProps) {
         aria-expanded={open}
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-10 items-center gap-2 rounded-lg border border-brand-border bg-white px-2 text-sm shadow-sm transition hover:border-brand-blue/30 hover:bg-slate-50"
+        className="inline-flex h-10 items-center gap-2 rounded-lg border border-brand-border bg-brand-surface px-2 text-sm shadow-sm transition hover:border-brand-blue/30 hover:bg-brand-subtle"
       >
         <Avatar name={displayName} src={user.avatarUrl} size="sm" />
         <span className="hidden min-w-0 text-left lg:block">
@@ -65,7 +65,7 @@ export function UserMenu({ user, role, showSuperAdminLink }: UserMenuProps) {
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated"
+          className="absolute right-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-elevated"
         >
           <div className="flex gap-3 border-b border-brand-border px-4 py-3">
             <Avatar name={displayName} src={user.avatarUrl} size="md" />
@@ -106,12 +106,12 @@ export function UserMenu({ user, role, showSuperAdminLink }: UserMenuProps) {
               </MenuLink>
             ) : null}
           </ul>
-          <div className="border-t border-brand-border bg-slate-50 px-2 py-2">
+          <div className="border-t border-brand-border bg-brand-subtle px-2 py-2">
             <form action="/auth/signout" method="post">
               <button
                 type="submit"
                 role="menuitem"
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-brand-ink hover:bg-white"
+                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-brand-ink hover:bg-brand-surface"
               >
                 <LogOut className="h-4 w-4 text-brand-muted" />
                 Sign out
@@ -141,7 +141,7 @@ function MenuLink({
         href={href}
         role="menuitem"
         onClick={onClick}
-        className="flex items-center gap-2 px-4 py-2 text-sm text-brand-ink hover:bg-slate-50"
+        className="flex items-center gap-2 px-4 py-2 text-sm text-brand-ink hover:bg-brand-subtle"
       >
         <span className="text-brand-muted">{icon}</span>
         <span>{children}</span>

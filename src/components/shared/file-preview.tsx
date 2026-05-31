@@ -52,7 +52,7 @@ export function FilePreview({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-xl border border-brand-border bg-white p-3",
+        "flex items-center gap-3 rounded-xl border border-brand-border bg-brand-surface p-3",
         className
       )}
     >

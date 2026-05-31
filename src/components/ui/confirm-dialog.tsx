@@ -80,7 +80,7 @@ export function ConfirmDialog({
       />
       <div
         className={cn(
-          "relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+          "relative w-full max-w-md overflow-hidden rounded-2xl bg-brand-surface shadow-2xl"
         )}
       >
         <div className="flex items-start gap-3 border-b border-brand-border px-5 py-4">

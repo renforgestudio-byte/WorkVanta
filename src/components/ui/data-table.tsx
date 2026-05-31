@@ -1,5 +1,10 @@
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { SearchInput } from "./search-input";
+import { Pagination } from "./pagination";
+import { SortHeader } from "./sort-header";
+import { TableExportButton } from "./table-export-button";
 
 export interface Column<T> {
   key: string;
@@ -10,6 +15,9 @@ export interface Column<T> {
   sortable?: boolean;
   sortValue?: (row: T) => string | number | null | undefined;
   searchValue?: (row: T) => string;
+  width?: string;
+  /** Hide column at small viewports */
+  hideBelow?: "sm" | "md" | "lg";
 }
 
 interface SavedView {
@@ -19,7 +27,9 @@ interface SavedView {
   config?: Record<string, unknown> | null;
 }
 
-interface DataTableProps<T> {
+type SearchParamsRecord = Record<string, string | string[] | undefined>;
+
+export interface DataTableProps<T> {
   columns: Column<T>[];
   rows: T[];
   empty?: ReactNode;
@@ -32,17 +42,34 @@ interface DataTableProps<T> {
   searchPlaceholder?: string;
   pageSize?: number;
   toolbarActions?: ReactNode;
+  /** Total record count (for pagination). Defaults to rows.length. */
+  total?: number;
+  /** Status tab strip rendered above the toolbar. */
+  statusTabs?: ReactNode;
+  /** Show an export / download button in the toolbar. */
+  exportable?: boolean;
+  /** Optional label appended to the record count. */
+  entityLabel?: string;
+  /** Optional subtitle shown in toolbar (e.g. "Showing 1–6 of 1,248 contacts") */
+  toolbarSubtitle?: string;
+  /**
+   * Page searchParams. When provided, DataTable becomes "managed": it applies
+   * search (?q), sort (?sort + ?dir), and pagination (?page) to `rows`
+   * server-side using each column's `searchValue` / `sortValue`. When omitted,
+   * the caller is responsible for filtering/sorting/paginating before passing rows.
+   */
+  searchParams?: SearchParamsRecord;
+  /** Search-param name to read for the query in managed mode (default "q"). */
+  searchParam?: string;
 }
 
-/**
- * Server-safe table for dashboard pages.
- *
- * Most WorkVanta pages define columns with render functions so cells can use
- * links, badges, forms, and server-rendered UI. That means this component must
- * stay a Server Component. Client-side table behavior should live in a separate
- * serializable client component instead of receiving functions across the RSC
- * boundary.
- */
+function readParam(params: SearchParamsRecord | undefined, key: string): string {
+  if (!params) return "";
+  const v = params[key];
+  if (!v) return "";
+  return Array.isArray(v) ? (v[0] ?? "") : v;
+}
+
 export function DataTable<T>({
   columns,
   rows,
@@ -56,32 +83,113 @@ export function DataTable<T>({
   searchPlaceholder = "Search",
   pageSize,
   toolbarActions,
+  total,
+  statusTabs,
+  exportable,
+  entityLabel = "records",
+  toolbarSubtitle,
+  searchParams,
+  searchParam = "q",
 }: DataTableProps<T>) {
   const visibleColumns =
     initialVisibleColumns && initialVisibleColumns.length > 0
-      ? columns.filter((column) => initialVisibleColumns.includes(column.key))
+      ? columns.filter((c) => initialVisibleColumns.includes(c.key))
       : columns;
-  const tableRows = pageSize ? rows.slice(0, pageSize) : rows;
-  const hasToolbar =
-    searchable || toolbarActions || savedViews?.length || scope || pageSize;
 
-  if (rows.length === 0) {
+  // ── Managed mode: apply ?q / ?sort / ?dir / ?page from the URL ──
+  const managed = searchParams !== undefined;
+  const query = managed ? readParam(searchParams, searchParam).trim() : "";
+  const urlSortKey = managed ? readParam(searchParams, "sort") : "";
+  const urlSortDir = managed ? readParam(searchParams, "dir") : "";
+  const pageNum = managed
+    ? Math.max(1, parseInt(readParam(searchParams, "page") || "1", 10) || 1)
+    : 1;
+
+  let processed = rows;
+
+  if (managed && query) {
+    const lower = query.toLowerCase();
+    const searchable_cols = columns.filter((c) => c.searchValue);
+    if (searchable_cols.length > 0) {
+      processed = processed.filter((row) =>
+        searchable_cols.some((c) =>
+          (c.searchValue!(row) ?? "").toLowerCase().includes(lower)
+        )
+      );
+    }
+  }
+
+  if (managed && urlSortKey && (urlSortDir === "asc" || urlSortDir === "desc")) {
+    const sortCol = columns.find((c) => c.key === urlSortKey && c.sortValue);
+    if (sortCol) {
+      const dir = urlSortDir === "asc" ? 1 : -1;
+      processed = [...processed].sort((a, b) => {
+        const av = sortCol.sortValue!(a);
+        const bv = sortCol.sortValue!(b);
+        if (av == null && bv == null) return 0;
+        if (av == null) return 1; // nulls last
+        if (bv == null) return -1;
+        if (typeof av === "number" && typeof bv === "number") {
+          return (av - bv) * dir;
+        }
+        return String(av).localeCompare(String(bv)) * dir;
+      });
+    }
+  }
+
+  // ── Pagination ──
+  const totalCount = managed ? processed.length : total ?? rows.length;
+  const effectivePageSize = pageSize ?? (managed ? processed.length : rows.length);
+  const tableRows = managed
+    ? processed.slice((pageNum - 1) * effectivePageSize, pageNum * effectivePageSize)
+    : pageSize
+    ? rows.slice(0, pageSize)
+    : rows;
+
+  const hasToolbar =
+    searchable ||
+    toolbarActions ||
+    savedViews?.length ||
+    scope ||
+    statusTabs ||
+    exportable ||
+    toolbarSubtitle;
+
+  const isEmpty = managed ? processed.length === 0 : rows.length === 0;
+  const noResultsFromFilter = managed && rows.length > 0 && processed.length === 0;
+
+  if (isEmpty) {
     return (
-      <div className={cn("card overflow-hidden", className)}>
+      <div
+        className={cn(
+          "overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-sm",
+          className
+        )}
+      >
         {hasToolbar ? (
           <DataTableToolbar
-            rowCount={rows.length}
+            rowCount={0}
             searchable={searchable}
             searchPlaceholder={searchPlaceholder}
             toolbarActions={toolbarActions}
             savedViews={savedViews}
+            statusTabs={statusTabs}
+            exportable={exportable}
+            entityLabel={entityLabel}
+            toolbarSubtitle={toolbarSubtitle}
           />
         ) : null}
-        <div className="bg-white">
-          {empty ?? (
-            <div className="px-6 py-10 text-center text-sm text-brand-muted">
-              No records yet.
+        <div className="bg-brand-surface">
+          {noResultsFromFilter ? (
+            <div className="px-6 py-16 text-center text-sm text-brand-muted">
+              No {entityLabel} match “{query}”.
             </div>
+          ) : (
+            empty ?? (
+              <div className="px-6 py-16 text-center text-sm text-brand-muted">
+                No records yet.
+              </div>
+            )
           )}
         </div>
       </div>
@@ -89,17 +197,28 @@ export function DataTable<T>({
   }
 
   return (
-    <div className={cn("card overflow-hidden", className)}>
+    <div
+      data-table-root
+      className={cn(
+        "overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-sm",
+        className
+      )}
+    >
       {hasToolbar ? (
         <DataTableToolbar
-          rowCount={rows.length}
+          rowCount={totalCount}
           visibleCount={tableRows.length}
           searchable={searchable}
           searchPlaceholder={searchPlaceholder}
           toolbarActions={toolbarActions}
           savedViews={savedViews}
+          statusTabs={statusTabs}
+          exportable={exportable}
+          entityLabel={entityLabel}
+          toolbarSubtitle={toolbarSubtitle}
         />
       ) : null}
+
       <div className="overflow-x-auto">
         <table className="data-table">
           <thead>
@@ -110,10 +229,15 @@ export function DataTable<T>({
                   className={cn(
                     column.align === "right" && "text-right",
                     column.align === "center" && "text-center",
+                    column.width,
                     column.className
                   )}
                 >
-                  {column.header}
+                  {column.sortable ? (
+                    <SortHeader sortKey={column.key}>{column.header}</SortHeader>
+                  ) : (
+                    column.header
+                  )}
                 </th>
               ))}
             </tr>
@@ -122,7 +246,7 @@ export function DataTable<T>({
             {tableRows.map((row, idx) => (
               <tr
                 key={getRowKey ? getRowKey(row) : idx}
-                className="transition-colors hover:bg-slate-50/80"
+                className="group cursor-default transition-colors"
               >
                 {visibleColumns.map((column) => (
                   <td
@@ -130,6 +254,7 @@ export function DataTable<T>({
                     className={cn(
                       column.align === "right" && "text-right",
                       column.align === "center" && "text-center",
+                      column.width,
                       column.className
                     )}
                   >
@@ -141,16 +266,20 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      {pageSize && rows.length > pageSize ? (
-        <div className="flex items-center justify-between border-t border-brand-border bg-white px-4 py-3">
+
+      {/* Footer: pagination or simple count */}
+      {pageSize && totalCount > pageSize ? (
+        <div className="border-t border-brand-border bg-brand-surface px-5 py-3">
+          <Pagination total={totalCount} pageSize={pageSize} />
+        </div>
+      ) : (
+        <div className="flex items-center justify-between border-t border-brand-border bg-brand-subtle/60 px-5 py-2.5">
           <span className="text-xs text-brand-muted">
-            Showing {tableRows.length} of {rows.length} rows
-          </span>
-          <span className="text-xs text-brand-muted">
-            Use page filters to narrow results
+            {totalCount.toLocaleString()}{" "}
+            {totalCount === 1 ? entityLabel.replace(/s$/, "") : entityLabel}
           </span>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -162,6 +291,10 @@ function DataTableToolbar({
   searchPlaceholder,
   toolbarActions,
   savedViews,
+  statusTabs,
+  exportable,
+  entityLabel,
+  toolbarSubtitle,
 }: {
   rowCount: number;
   visibleCount?: number;
@@ -169,44 +302,93 @@ function DataTableToolbar({
   searchPlaceholder: string;
   toolbarActions?: ReactNode;
   savedViews?: SavedView[];
+  statusTabs?: ReactNode;
+  exportable?: boolean;
+  entityLabel?: string;
+  toolbarSubtitle?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-brand-border bg-white px-4 py-3">
-      {searchable ? (
-        <div className="relative min-w-0 flex-1">
-          <input
-            type="search"
+    <div className="border-b border-brand-border bg-brand-surface">
+      {/* Status tabs */}
+      {statusTabs ? (
+        <div className="flex items-center gap-1 border-b border-brand-border/50 bg-brand-subtle/70 px-4 py-2">
+          {statusTabs}
+        </div>
+      ) : null}
+
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+        {/* Left — record count or search */}
+        {searchable ? (
+          <SearchInput
             placeholder={searchPlaceholder}
-            className="h-9 w-full max-w-xs rounded-lg border border-brand-border bg-slate-50 px-3 text-sm text-brand-ink placeholder:text-slate-400"
-            disabled
-            aria-label={searchPlaceholder}
+            className="max-w-[260px] flex-1"
           />
+        ) : (
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-brand-ink">
+              {(visibleCount ?? rowCount).toLocaleString()} {entityLabel}
+            </span>
+            {toolbarSubtitle ? (
+              <span className="text-xs text-brand-muted">{toolbarSubtitle}</span>
+            ) : null}
+          </div>
+        )}
+
+        {/* Right — actions */}
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+          {savedViews?.length ? (
+            <select
+              className="h-9 rounded-lg border border-brand-border bg-brand-surface px-2.5 text-xs text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
+              aria-label="Saved views"
+            >
+              <option>All views</option>
+              {savedViews.map((view) => (
+                <option key={view.id}>{view.name}</option>
+              ))}
+            </select>
+          ) : null}
+
+          {toolbarActions}
+
+          {exportable ? (
+            <TableExportButton fileName={entityLabel ?? "export"} />
+          ) : null}
         </div>
-      ) : (
-        <div className="flex-1 text-sm text-brand-muted">
-          {visibleCount ?? rowCount} rows
-        </div>
-      )}
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
-        {savedViews?.length ? (
-          <select
-            className="h-9 rounded-lg border border-brand-border bg-white px-2 text-xs text-brand-ink"
-            disabled
-            aria-label="Saved views"
-          >
-            <option>Views</option>
-            {savedViews.map((view) => (
-              <option key={view.id}>{view.name}</option>
-            ))}
-          </select>
-        ) : null}
-        {toolbarActions}
-        <span className="text-xs text-brand-muted">
-          {visibleCount && visibleCount !== rowCount
-            ? `${visibleCount} / ${rowCount}`
-            : `${rowCount}`}
-        </span>
       </div>
     </div>
+  );
+}
+
+/**
+ * Renders a filter trigger button. Drop in as `toolbarActions` in DataTable.
+ * Children optionally replace the default "Filters" label.
+ */
+export function DataTableFiltersButton({
+  children,
+  active,
+}: {
+  children?: ReactNode;
+  /** Highlight the button when filters are active */
+  active?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/40",
+        active
+          ? "border-brand-blue/40 bg-brand-blue/5 text-brand-blue"
+          : "border-brand-border bg-brand-surface text-brand-muted hover:border-brand-blue/40 hover:bg-brand-subtle hover:text-brand-ink"
+      )}
+    >
+      <SlidersHorizontal className="h-4 w-4" />
+      {children ?? "Filters"}
+      {active ? (
+        <span className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-brand-blue text-[10px] font-bold text-white">
+          ✓
+        </span>
+      ) : null}
+    </button>
   );
 }

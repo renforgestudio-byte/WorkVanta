@@ -88,7 +88,7 @@ export function ExportModal({
       <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm" />
       <div
         ref={dialogRef}
-        className="relative w-full max-w-md overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated"
+        className="relative w-full max-w-md overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-elevated"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-brand-border px-5 py-3">
@@ -129,7 +129,7 @@ export function ExportModal({
                         className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 transition ${
                           selected
                             ? "border-brand-blue bg-brand-blue/5"
-                            : "border-brand-border bg-white hover:bg-slate-50"
+                            : "border-brand-border bg-brand-surface hover:bg-brand-subtle"
                         }`}
                       >
                         <input
@@ -155,7 +155,7 @@ export function ExportModal({
                 </div>
               </fieldset>
 
-              <div className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-brand-muted">
+              <div className="mt-4 rounded-lg bg-brand-subtle px-3 py-2 text-xs text-brand-muted">
                 Exports run in the background. The download link expires in
                 7 days. Status updates appear in /app/reports once the job
                 runner ships (see Phase 2 handoff).
@@ -171,7 +171,7 @@ export function ExportModal({
         </div>
 
         {!job ? (
-          <div className="flex items-center justify-end gap-2 border-t border-brand-border bg-slate-50 px-5 py-3">
+          <div className="flex items-center justify-end gap-2 border-t border-brand-border bg-brand-subtle px-5 py-3">
             <button
               type="button"
               onClick={onClose}
@@ -206,7 +206,7 @@ function JobStatusView({
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900">
         <div className="font-semibold">Export queued.</div>
         <div className="text-xs">
-          Job <code className="rounded bg-white px-1 py-0.5">{job.id.slice(0, 8)}</code>
+          Job <code className="rounded bg-brand-surface px-1 py-0.5">{job.id.slice(0, 8)}</code>
           {" · "}status: <span className="capitalize">{job.status}</span>
         </div>
       </div>

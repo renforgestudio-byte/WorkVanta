@@ -49,7 +49,7 @@ export function MessageComposer({
           className={`inline-flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-medium ${
             asNote
               ? "border-amber-300 bg-amber-50 text-amber-800"
-              : "border-brand-border bg-white text-brand-ink hover:bg-slate-50"
+              : "border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-subtle"
           }`}
           title="Toggle internal note"
         >

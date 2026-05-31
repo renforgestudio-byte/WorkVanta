@@ -101,7 +101,7 @@ export default async function ApprovalsPage() {
       {decided.length > 0 ? (
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-brand-deep">Decided</h2>
-          <ul className="divide-y divide-brand-border rounded-xl border border-brand-border bg-white">
+          <ul className="divide-y divide-brand-border rounded-xl border border-brand-border bg-brand-surface">
             {decided.map((r) => (
               <li key={r.id} className="flex items-center justify-between px-4 py-3 text-sm">
                 <span className="text-brand-ink">{r.title}</span>

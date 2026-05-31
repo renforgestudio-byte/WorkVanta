@@ -2,7 +2,7 @@ import { FileSpreadsheet } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -19,8 +19,9 @@ interface Row {
   client_name: string | null;
 }
 
-export default async function EstimatesPage() {
+export default async function EstimatesPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireWorkspaceContext();
+  const sp = searchParams ? await searchParams : {};
   const rows = (await listEstimates(ctx.workspace.id)) as unknown as Row[];
 
   const accepted = rows.filter((r) => r.status === "accepted").length;
@@ -89,6 +90,7 @@ export default async function EstimatesPage() {
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by number or client…"
         pageSize={25}
         scope="field-service-estimates"

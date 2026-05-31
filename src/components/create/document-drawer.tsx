@@ -62,7 +62,7 @@ export function DocumentDrawer() {
       <div className="space-y-4">
         <label
           htmlFor="upload-input"
-          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-border bg-slate-50 px-6 py-12 text-center"
+          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-border bg-brand-subtle px-6 py-12 text-center"
         >
           <UploadCloud className="h-6 w-6 text-brand-blue" />
           <div className="text-sm font-medium text-brand-deep">

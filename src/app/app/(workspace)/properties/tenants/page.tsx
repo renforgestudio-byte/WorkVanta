@@ -2,7 +2,7 @@ import { Users } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Badge } from "@/components/ui/badge";
 import { formatNumber } from "@/lib/utils";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -19,8 +19,9 @@ interface Row {
   status: string;
 }
 
-export default async function TenantsPage() {
+export default async function TenantsPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireWorkspaceContext();
+  const sp = searchParams ? await searchParams : {};
   const rows = (await listTenants(ctx.workspace.id)) as Row[];
 
   const active = rows.filter((r) => r.status === "active").length;
@@ -59,6 +60,7 @@ export default async function TenantsPage() {
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by name, email, phone…"
         pageSize={25}
         scope="properties-tenants"

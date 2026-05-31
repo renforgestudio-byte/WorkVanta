@@ -77,7 +77,7 @@ export function BillingUpgradeModal({
         onClick={close}
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
       />
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-brand-surface shadow-2xl">
         <div className="flex items-start gap-3 border-b border-brand-border px-5 py-4">
           <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-brand-violet">
             <Sparkles className="h-4 w-4" />
@@ -105,7 +105,7 @@ export function BillingUpgradeModal({
           <button
             type="button"
             onClick={close}
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-brand-border px-4 text-sm font-medium text-brand-ink hover:bg-slate-50"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-brand-border px-4 text-sm font-medium text-brand-ink hover:bg-brand-subtle"
           >
             Not now
           </button>

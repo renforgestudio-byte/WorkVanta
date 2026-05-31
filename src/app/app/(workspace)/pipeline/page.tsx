@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Briefcase } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { requireWorkspaceContext } from "@/lib/workspace-context";

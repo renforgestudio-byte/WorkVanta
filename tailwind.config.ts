@@ -24,18 +24,22 @@ const config: Config = {
         },
         brand: {
           navy: "#06162D",
-          deep: "#071A33",
-          ink: "#0F172A",
-          muted: "#64748B",
+          // Surface / text / border tokens are CSS-variable driven so they can
+          // flip under [data-theme="dark"]. Light values equal the original hex.
+          deep: "rgb(var(--deep) / <alpha-value>)",
+          ink: "rgb(var(--ink) / <alpha-value>)",
+          muted: "rgb(var(--muted) / <alpha-value>)",
+          border: "rgb(var(--border) / <alpha-value>)",
+          background: "rgb(var(--background) / <alpha-value>)",
+          surface: "rgb(var(--surface) / <alpha-value>)",
+          subtle: "rgb(var(--subtle) / <alpha-value>)",
+          // Accent colors are identical in both themes.
           blue: "#2563EB",
           violet: "#5B2BFF",
           cyan: "#16C7D9",
           success: "#16A34A",
           warning: "#F59E0B",
-          danger: "#EF4444",
-          border: "#E2E8F0",
-          background: "#F8FAFC",
-          surface: "#FFFFFF"
+          danger: "#EF4444"
         }
       },
       fontFamily: {

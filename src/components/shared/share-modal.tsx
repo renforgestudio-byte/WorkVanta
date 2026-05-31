@@ -65,7 +65,7 @@ export function ShareModal({
         onClick={close}
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
       />
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-brand-surface shadow-2xl">
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-brand-border px-5 py-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-brand-blue">
@@ -92,7 +92,7 @@ export function ShareModal({
             <label className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
               Page link
             </label>
-            <div className="mt-2 flex items-center gap-2 rounded-lg border border-brand-border bg-slate-50 px-3 py-2.5">
+            <div className="mt-2 flex items-center gap-2 rounded-lg border border-brand-border bg-brand-subtle px-3 py-2.5">
               <Link2 className="h-4 w-4 shrink-0 text-brand-muted" />
               <span className="min-w-0 flex-1 truncate text-sm text-brand-ink">
                 {url}
@@ -100,7 +100,7 @@ export function ShareModal({
               <button
                 type="button"
                 onClick={copyLink}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-brand-ink ring-1 ring-brand-border transition hover:bg-slate-50"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-ink ring-1 ring-brand-border transition hover:bg-brand-subtle"
               >
                 {copied ? (
                   <>
@@ -117,7 +117,7 @@ export function ShareModal({
             </div>
           </div>
 
-          <div className="rounded-lg border border-brand-border bg-slate-50 px-4 py-3 text-xs text-brand-muted">
+          <div className="rounded-lg border border-brand-border bg-brand-subtle px-4 py-3 text-xs text-brand-muted">
             Anyone with this link who has access to the workspace can view this page.
           </div>
         </div>

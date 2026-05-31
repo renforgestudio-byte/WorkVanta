@@ -86,7 +86,7 @@ export function InternalNoteBox({
           onChange={(e) => setBody(e.target.value)}
           rows={2}
           placeholder="Add a private note for your team…"
-          className="input min-h-[56px] bg-white"
+          className="input min-h-[56px] bg-brand-surface"
         />
         <div className="flex items-center justify-between gap-2">
           <select
@@ -114,7 +114,7 @@ export function InternalNoteBox({
       </div>
       <ul className="mt-3 space-y-2">
         {notes.map((n) => (
-          <li key={n.id} className="rounded-lg border border-amber-200 bg-white p-2.5">
+          <li key={n.id} className="rounded-lg border border-amber-200 bg-brand-surface p-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-brand-deep">
                 {n.author_name ?? "Unknown"}

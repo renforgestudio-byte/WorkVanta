@@ -87,7 +87,7 @@ export function AssignModal({
         onClick={onClose}
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
       />
-      <div className="relative w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="relative w-full max-w-sm overflow-hidden rounded-2xl bg-brand-surface shadow-2xl">
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-brand-border px-5 py-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-brand-blue">
@@ -107,7 +107,7 @@ export function AssignModal({
 
         {/* Search */}
         <div className="border-b border-brand-border px-4 py-3">
-          <div className="flex items-center gap-2 rounded-lg border border-brand-border bg-white px-3 py-2 focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20">
+          <div className="flex items-center gap-2 rounded-lg border border-brand-border bg-brand-surface px-3 py-2 focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20">
             <Search className="h-4 w-4 shrink-0 text-brand-muted" />
             <input
               ref={searchRef}
@@ -127,7 +127,7 @@ export function AssignModal({
               type="button"
               onClick={() => select(null)}
               className={cn(
-                "flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-slate-50",
+                "flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-brand-subtle",
                 !currentAssigneeId && "bg-blue-50/60"
               )}
             >
@@ -152,7 +152,7 @@ export function AssignModal({
                   type="button"
                   onClick={() => select(m.id)}
                   className={cn(
-                    "flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-slate-50",
+                    "flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-brand-subtle",
                     active && "bg-blue-50/60"
                   )}
                 >

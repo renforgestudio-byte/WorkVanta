@@ -107,7 +107,7 @@ export function CmsBlockEditor({ name = "sections_json", initial }: Props) {
     <div className="space-y-3">
       <input type="hidden" name={name} value={serialized} readOnly />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-border bg-slate-50 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-border bg-brand-subtle px-3 py-2">
         <div className="text-xs font-medium text-brand-muted">
           {blocks.length} block{blocks.length === 1 ? "" : "s"} —
           drag with the handle, or use the arrows to reorder.
@@ -117,7 +117,7 @@ export function CmsBlockEditor({ name = "sections_json", initial }: Props) {
           <button
             type="button"
             onClick={() => setShowRaw((v) => !v)}
-            className="rounded-md border border-brand-border bg-white px-2 py-1 text-xs text-brand-ink hover:bg-slate-100"
+            className="rounded-md border border-brand-border bg-brand-surface px-2 py-1 text-xs text-brand-ink hover:bg-slate-100"
           >
             {showRaw ? "Hide raw JSON" : "Show raw JSON"}
           </button>
@@ -125,7 +125,7 @@ export function CmsBlockEditor({ name = "sections_json", initial }: Props) {
       </div>
 
       {blocks.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-brand-border bg-white p-8 text-center text-sm text-brand-muted">
+        <div className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-8 text-center text-sm text-brand-muted">
           No blocks yet. Use &ldquo;Add block&rdquo; above to start composing
           this page.
         </div>
@@ -137,9 +137,9 @@ export function CmsBlockEditor({ name = "sections_json", initial }: Props) {
             return (
               <li
                 key={block.id}
-                className="overflow-hidden rounded-xl border border-brand-border bg-white"
+                className="overflow-hidden rounded-xl border border-brand-border bg-brand-surface"
               >
-                <div className="flex items-center gap-2 border-b border-brand-border bg-slate-50 px-3 py-2">
+                <div className="flex items-center gap-2 border-b border-brand-border bg-brand-subtle px-3 py-2">
                   <GripVertical className="h-4 w-4 text-brand-muted" aria-hidden />
                   <button
                     type="button"
@@ -262,7 +262,7 @@ function BlockPicker({ onPick }: { onPick: (t: CmsBlockType) => void }) {
             onClick={() => setOpen(false)}
             className="fixed inset-0 z-10 cursor-default"
           />
-          <div className="absolute right-0 z-20 mt-1 w-72 overflow-hidden rounded-lg border border-brand-border bg-white shadow-elevated">
+          <div className="absolute right-0 z-20 mt-1 w-72 overflow-hidden rounded-lg border border-brand-border bg-brand-surface shadow-elevated">
             <ul className="max-h-80 overflow-y-auto py-1">
               {BLOCK_SPECS.map((s) => (
                 <li key={s.type}>
@@ -272,7 +272,7 @@ function BlockPicker({ onPick }: { onPick: (t: CmsBlockType) => void }) {
                       onPick(s.type);
                       setOpen(false);
                     }}
-                    className="block w-full px-3 py-2 text-left hover:bg-slate-50"
+                    className="block w-full px-3 py-2 text-left hover:bg-brand-subtle"
                   >
                     <div className="text-sm font-medium text-brand-deep">
                       {s.label}
@@ -921,7 +921,7 @@ function ItemListEditor<T>({
   empty: T;
 }) {
   return (
-    <div className="space-y-2 rounded-xl border border-brand-border bg-slate-50 p-3">
+    <div className="space-y-2 rounded-xl border border-brand-border bg-brand-subtle p-3">
       <div className="flex items-center justify-between">
         <div className="text-xs font-medium text-brand-ink">{label}</div>
         <button
@@ -933,7 +933,7 @@ function ItemListEditor<T>({
         </button>
       </div>
       {items.length === 0 ? (
-        <div className="rounded-md border border-dashed border-brand-border bg-white p-3 text-center text-xs text-brand-muted">
+        <div className="rounded-md border border-dashed border-brand-border bg-brand-surface p-3 text-center text-xs text-brand-muted">
           No items yet.
         </div>
       ) : (
@@ -941,7 +941,7 @@ function ItemListEditor<T>({
           {items.map((item, idx) => (
             <li
               key={idx}
-              className="space-y-2 rounded-lg border border-brand-border bg-white p-3"
+              className="space-y-2 rounded-lg border border-brand-border bg-brand-surface p-3"
             >
               {renderItem(item, (patch) => {
                 const next = [...items];

@@ -2,7 +2,7 @@ import { HeartPulse, Stethoscope } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Badge } from "@/components/ui/badge";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
 import { listProviders } from "@/lib/services/verticals";
@@ -19,8 +19,9 @@ interface Row {
   active: boolean;
 }
 
-export default async function ProvidersPage() {
+export default async function ProvidersPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireWorkspaceContext();
+  const sp = searchParams ? await searchParams : {};
   const rows = (await listProviders(ctx.workspace.id)) as Row[];
 
   const active = rows.filter((r) => r.active).length;
@@ -76,6 +77,7 @@ export default async function ProvidersPage() {
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by name, specialty, NPI…"
         pageSize={25}
         scope="healthcare-providers"

@@ -2,7 +2,7 @@ import { FlaskConical } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Badge } from "@/components/ui/badge";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
 import { listLabResults } from "@/lib/services/verticals";
@@ -20,8 +20,9 @@ interface Row {
   patient_name: string | null;
 }
 
-export default async function LabResultsPage() {
+export default async function LabResultsPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireWorkspaceContext();
+  const sp = searchParams ? await searchParams : {};
   const rows = (await listLabResults(ctx.workspace.id)) as unknown as Row[];
   await recordPhiAccess({ patientId: null, entityType: "lab_result_list" });
 
@@ -86,6 +87,7 @@ export default async function LabResultsPage() {
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by patient or panel…"
         pageSize={25}
         scope="healthcare-lab-results"

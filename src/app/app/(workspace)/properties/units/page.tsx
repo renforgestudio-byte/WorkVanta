@@ -2,7 +2,7 @@ import { LayoutGrid } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -21,8 +21,9 @@ interface Row {
   property_name: string | null;
 }
 
-export default async function UnitsPage() {
+export default async function UnitsPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireWorkspaceContext();
+  const sp = searchParams ? await searchParams : {};
   const rows = (await listUnits(ctx.workspace.id)) as unknown as Row[];
 
   const occupied = rows.filter((r) => r.status === "occupied").length;
@@ -80,6 +81,7 @@ export default async function UnitsPage() {
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by unit or property…"
         pageSize={25}
         scope="properties-units"

@@ -66,7 +66,7 @@ export function AiChatPanel() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-220px)] min-h-[480px] flex-col rounded-2xl border border-brand-border bg-white">
+    <div className="flex h-[calc(100vh-220px)] min-h-[480px] flex-col rounded-2xl border border-brand-border bg-brand-surface">
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-5">
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
@@ -86,7 +86,7 @@ export function AiChatPanel() {
                   key={s}
                   type="button"
                   onClick={() => send(s)}
-                  className="rounded-lg border border-brand-border px-3 py-2 text-left text-sm text-brand-ink hover:border-brand-blue/40 hover:bg-slate-50"
+                  className="rounded-lg border border-brand-border px-3 py-2 text-left text-sm text-brand-ink hover:border-brand-blue/40 hover:bg-brand-subtle"
                 >
                   {s}
                 </button>
@@ -108,7 +108,7 @@ export function AiChatPanel() {
                   className={`rounded-2xl px-3.5 py-2.5 text-sm ${
                     m.role === "user"
                       ? "bg-brand-blue text-white"
-                      : "border border-brand-border bg-slate-50 text-brand-ink"
+                      : "border border-brand-border bg-brand-subtle text-brand-ink"
                   }`}
                 >
                   <p className="whitespace-pre-line">{m.content}</p>

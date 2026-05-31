@@ -41,13 +41,13 @@ export function Topbar({
   leading,
 }: TopbarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-brand-border bg-white/90 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-brand-border bg-brand-surface/90 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur">
       <PlatformBanner visitorAudience="authenticated" />
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
         {leading}
         <Link
           href="/app/settings"
-          className="hidden h-10 min-w-0 max-w-[280px] items-center gap-2 rounded-lg border border-brand-border bg-white px-3 text-sm font-semibold text-brand-deep shadow-sm transition hover:border-brand-blue/30 hover:bg-slate-50 lg:flex"
+          className="hidden h-10 min-w-0 max-w-[280px] items-center gap-2 rounded-lg border border-brand-border bg-brand-surface px-3 text-sm font-semibold text-brand-deep shadow-sm transition hover:border-brand-blue/30 hover:bg-brand-subtle lg:flex"
         >
           <WorkspaceLogo logoUrl={workspaceLogoUrl} workspaceName={workspaceName} />
           <span className="min-w-0 flex-1">
@@ -99,7 +99,7 @@ function WorkspaceLogo({
 }) {
   if (logoUrl) {
     return (
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-brand-border bg-white">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-brand-border bg-brand-surface">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoUrl} alt="" className="h-full w-full object-cover" />
       </span>

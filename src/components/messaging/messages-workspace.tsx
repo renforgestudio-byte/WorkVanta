@@ -127,7 +127,7 @@ export async function MessagesWorkspace({ view }: { view: MessagesView }) {
         subtitle={config.subtitle}
         meta={
           <>
-            <span className="pill bg-white text-brand-muted ring-1 ring-brand-border">
+            <span className="pill bg-brand-surface text-brand-muted ring-1 ring-brand-border">
               {formatNumber(filtered.length)} threads
             </span>
             <span className="pill bg-blue-50 text-brand-blue">
@@ -151,7 +151,7 @@ export async function MessagesWorkspace({ view }: { view: MessagesView }) {
 
       <div className="grid gap-6 xl:grid-cols-[260px_minmax(0,1fr)_320px]">
         <aside className="card overflow-hidden">
-          <div className="border-b border-brand-border bg-slate-50/70 px-4 py-3">
+          <div className="border-b border-brand-border bg-brand-subtle/70 px-4 py-3">
             <h2 className="text-sm font-semibold text-brand-deep">Channels</h2>
           </div>
           <nav className="space-y-1 p-2" aria-label="Message views">
@@ -166,7 +166,7 @@ export async function MessagesWorkspace({ view }: { view: MessagesView }) {
                   className={
                     current
                       ? "flex items-center justify-between rounded-lg bg-brand-blue px-3 py-2 text-sm font-medium text-white"
-                      : "flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-brand-ink hover:bg-slate-50"
+                      : "flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-brand-ink hover:bg-brand-subtle"
                   }
                 >
                   <span>{item.label}</span>
@@ -186,7 +186,7 @@ export async function MessagesWorkspace({ view }: { view: MessagesView }) {
         </aside>
 
         <section className="card min-h-[580px] overflow-hidden">
-          <div className="flex items-center justify-between border-b border-brand-border bg-white px-5 py-4">
+          <div className="flex items-center justify-between border-b border-brand-border bg-brand-surface px-5 py-4">
             <div>
               <h2 className="text-base font-semibold text-brand-deep">
                 Threads
@@ -307,7 +307,7 @@ function ThreadRow({ thread }: { thread: Thread }) {
     <li>
       <Link
         href={`/app/messages/${thread.id}`}
-        className="grid gap-3 px-5 py-4 text-sm transition hover:bg-slate-50 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
+        className="grid gap-3 px-5 py-4 text-sm transition hover:bg-brand-subtle md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
       >
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand-blue">

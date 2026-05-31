@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Users, Building2, Briefcase, Target, UserSquare2, Activity } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { Panel } from "@/components/ui/panel";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -91,7 +91,7 @@ export default async function CRMPage() {
               const stageDeals = pipeline.deals.filter((d) => d.stage_id === stage.id);
               const stageValue = stageDeals.reduce((s, d) => s + Number(d.value ?? 0), 0);
               return (
-                <div key={stage.id} className="rounded-lg bg-slate-50 p-3">
+                <div key={stage.id} className="rounded-lg bg-brand-subtle p-3">
                   <div className="text-xs font-semibold uppercase tracking-wide text-brand-muted">{stage.name}</div>
                   <div className="mt-1 text-lg font-semibold text-brand-deep">{stageDeals.length}</div>
                   <div className="text-xs text-brand-muted">{formatCurrency(stageValue)}</div>

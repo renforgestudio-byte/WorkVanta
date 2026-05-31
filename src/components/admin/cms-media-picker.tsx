@@ -91,7 +91,7 @@ export function CmsMediaPicker({
           type="button"
           disabled={busy}
           onClick={() => ref.current?.click()}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-border bg-slate-50 px-4 py-6 text-sm text-brand-muted hover:border-brand-blue/40 hover:text-brand-ink disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-border bg-brand-subtle px-4 py-6 text-sm text-brand-muted hover:border-brand-blue/40 hover:text-brand-ink disabled:opacity-60"
         >
           {busy ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -105,7 +105,7 @@ export function CmsMediaPicker({
           type="button"
           disabled={busy}
           onClick={() => ref.current?.click()}
-          className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-border bg-white px-2.5 text-xs font-medium text-brand-ink hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs font-medium text-brand-ink hover:bg-brand-subtle disabled:opacity-60"
         >
           {busy ? (
             <Loader2 className="h-3 w-3 animate-spin" />

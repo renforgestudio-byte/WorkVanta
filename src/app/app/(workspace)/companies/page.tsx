@@ -3,7 +3,7 @@ import { Building2 } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { InsightPanel, BreakdownRow } from "@/components/ui/insight-panel";
 import { formatNumber } from "@/lib/utils";
 import { requireWorkspaceContext } from "@/lib/workspace-context";
@@ -21,8 +21,9 @@ type Row = {
   created_at: string;
 };
 
-export default async function CompaniesPage() {
+export default async function CompaniesPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireWorkspaceContext();
+  const sp = searchParams ? await searchParams : {};
   const rows = (await listCompanies(ctx.workspace.id)) as Row[];
 
   const withWebsite = rows.filter((r) => !!r.website).length;
@@ -119,6 +120,7 @@ export default async function CompaniesPage() {
         rows={rows}
         getRowKey={(r) => r.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search companies…"
         pageSize={25}
         scope="companies"

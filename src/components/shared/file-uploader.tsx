@@ -96,7 +96,7 @@ export function FileUploader({
         type="button"
         disabled={busy}
         onClick={() => ref.current?.click()}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-border bg-slate-50 px-4 py-8 text-sm text-brand-muted hover:border-brand-blue/40 hover:text-brand-ink disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-border bg-brand-subtle px-4 py-8 text-sm text-brand-muted hover:border-brand-blue/40 hover:text-brand-ink disabled:opacity-60"
       >
         {busy ? (
           <Loader2 className="h-5 w-5 animate-spin" />

@@ -115,12 +115,12 @@ export function CommentThread({
             <button
               type="button"
               onClick={() => setShowMentions((v) => !v)}
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-border bg-white px-2 text-xs font-medium text-brand-ink hover:bg-slate-50"
+              className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-border bg-brand-surface px-2 text-xs font-medium text-brand-ink hover:bg-brand-subtle"
             >
               <AtSign className="h-3.5 w-3.5" /> Mention
             </button>
             {showMentions ? (
-              <div className="absolute bottom-full left-0 z-20 mb-1 max-h-56 w-56 overflow-y-auto rounded-lg border border-brand-border bg-white py-1 shadow-elevated">
+              <div className="absolute bottom-full left-0 z-20 mb-1 max-h-56 w-56 overflow-y-auto rounded-lg border border-brand-border bg-brand-surface py-1 shadow-elevated">
                 {members.length === 0 ? (
                   <div className="px-3 py-2 text-xs text-brand-muted">
                     No teammates to mention.
@@ -131,7 +131,7 @@ export function CommentThread({
                       key={m.id}
                       type="button"
                       onClick={() => insertMention(m)}
-                      className="block w-full px-3 py-1.5 text-left text-sm hover:bg-slate-50"
+                      className="block w-full px-3 py-1.5 text-left text-sm hover:bg-brand-subtle"
                     >
                       {m.name}
                     </button>
@@ -160,7 +160,7 @@ export function CommentThread({
 
       <ul className="space-y-3">
         {comments.map((c) => (
-          <li key={c.id} className="rounded-xl border border-brand-border bg-white p-3">
+          <li key={c.id} className="rounded-xl border border-brand-border bg-brand-surface p-3">
             <div className="flex items-center justify-between">
               <div className="text-sm font-medium text-brand-deep">
                 {c.author_name ?? "Unknown"}

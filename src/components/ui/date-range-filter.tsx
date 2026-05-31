@@ -111,7 +111,7 @@ export function DateRangeFilter({
         <ChevronDown className="h-3 w-3" />
       </button>
       {open ? (
-        <div className="absolute right-0 top-full z-30 mt-1 w-64 overflow-hidden rounded-lg border border-brand-border bg-white shadow-elevated">
+        <div className="absolute right-0 top-full z-30 mt-1 w-64 overflow-hidden rounded-lg border border-brand-border bg-brand-surface shadow-elevated">
           <ul className="py-1">
             {PRESETS.map((p) => (
               <li key={p.key}>
@@ -119,7 +119,7 @@ export function DateRangeFilter({
                   type="button"
                   onClick={() => applyPreset(p.key, p.days)}
                   className={cn(
-                    "block w-full px-3 py-2 text-left text-sm hover:bg-slate-50",
+                    "block w-full px-3 py-2 text-left text-sm hover:bg-brand-subtle",
                     p.key === current
                       ? "font-medium text-brand-violet"
                       : "text-brand-ink"

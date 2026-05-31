@@ -69,7 +69,7 @@ export function NotificationCenter({
             : "Notifications"
         }
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-border text-brand-ink hover:bg-slate-50"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-border text-brand-ink hover:bg-brand-subtle"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 ? (
@@ -83,7 +83,7 @@ export function NotificationCenter({
         <div
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 top-full z-40 mt-2 w-[360px] overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated"
+          className="absolute right-0 top-full z-40 mt-2 w-[360px] overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-elevated"
         >
           <div className="flex items-center justify-between gap-2 border-b border-brand-border px-4 py-3">
             <div className="text-sm font-semibold text-brand-deep">
@@ -114,8 +114,8 @@ export function NotificationCenter({
                   <div
                     className={cn(
                       "flex gap-3 px-4 py-3 transition-colors",
-                      unread ? "bg-blue-50/40" : "bg-white",
-                      n.link_url && "hover:bg-slate-50"
+                      unread ? "bg-blue-50/40" : "bg-brand-surface",
+                      n.link_url && "hover:bg-brand-subtle"
                     )}
                   >
                     <span
@@ -161,7 +161,7 @@ export function NotificationCenter({
               })
             )}
           </ul>
-          <div className="border-t border-brand-border bg-slate-50 px-4 py-2">
+          <div className="border-t border-brand-border bg-brand-subtle px-4 py-2">
             <Link
               href={viewAllHref}
               onClick={() => setOpen(false)}

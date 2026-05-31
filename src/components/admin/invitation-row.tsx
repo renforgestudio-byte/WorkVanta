@@ -61,7 +61,7 @@ export function InvitationRow({ invitation, appOrigin }: Props) {
           <button
             type="button"
             onClick={copy}
-            className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-border px-2 text-xs text-brand-ink hover:bg-slate-50"
+            className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-border px-2 text-xs text-brand-ink hover:bg-brand-subtle"
           >
             <Copy className="h-3 w-3" />
             {copied ? "Copied" : "Copy link"}

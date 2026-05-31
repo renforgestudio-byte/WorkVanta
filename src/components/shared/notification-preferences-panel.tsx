@@ -30,7 +30,7 @@ export function NotificationPreferencesPanel() {
         </p>
       </div>
       <table className="min-w-full text-sm">
-        <thead className="bg-slate-50 text-xs uppercase tracking-wider text-brand-muted">
+        <thead className="bg-brand-subtle text-xs uppercase tracking-wider text-brand-muted">
           <tr>
             <th className="px-5 py-2 text-left">Category</th>
             <th className="px-3 py-2 text-center">

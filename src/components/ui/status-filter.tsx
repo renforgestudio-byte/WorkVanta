@@ -111,13 +111,13 @@ export function StatusFilter({
         <ChevronDown className="h-3 w-3" />
       </button>
       {open ? (
-        <div className="absolute right-0 top-full z-30 mt-1 w-56 overflow-hidden rounded-lg border border-brand-border bg-white shadow-elevated">
+        <div className="absolute right-0 top-full z-30 mt-1 w-56 overflow-hidden rounded-lg border border-brand-border bg-brand-surface shadow-elevated">
           <ul className="max-h-72 overflow-y-auto py-1">
             {options.map((o) => {
               const checked = selected.has(o.value);
               return (
                 <li key={o.value}>
-                  <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-slate-50">
+                  <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-brand-subtle">
                     <input
                       type={mode === "single" ? "radio" : "checkbox"}
                       name={paramName}
@@ -142,7 +142,7 @@ export function StatusFilter({
               <button
                 type="button"
                 onClick={clearAll}
-                className="w-full rounded-md px-2 py-1 text-left text-xs font-medium text-brand-blue hover:bg-slate-50"
+                className="w-full rounded-md px-2 py-1 text-left text-xs font-medium text-brand-blue hover:bg-brand-subtle"
               >
                 Clear filter
               </button>

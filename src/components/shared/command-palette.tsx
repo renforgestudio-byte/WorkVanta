@@ -107,7 +107,12 @@ const ENTITY_ICON: Record<SearchResultItem["type"], typeof Search> = {
  * and CommandMenu (navigation + quick-create actions) in one dialog.
  * Mount once at the AppShell level; open from anywhere via openCommandPalette().
  */
-export function CommandPalette() {
+export function CommandPalette({
+  shortcutsEnabled = true,
+}: {
+  /** When false, the ⌘K/Ctrl+K shortcut is disabled (still openable via the trigger button). */
+  shortcutsEnabled?: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -126,13 +131,13 @@ export function CommandPalette() {
     };
   }, []);
 
-  // Global Cmd+K / Ctrl+K trigger.
+  // Global Cmd+K / Ctrl+K trigger (respects the user's keyboard-shortcuts preference).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const isMac = navigator.platform.toLowerCase().includes("mac");
       const cmdK =
         e.key.toLowerCase() === "k" && (isMac ? e.metaKey : e.ctrlKey);
-      if (cmdK) {
+      if (cmdK && shortcutsEnabled) {
         e.preventDefault();
         setOpen((v) => !v);
       } else if (e.key === "Escape" && open) {
@@ -141,7 +146,7 @@ export function CommandPalette() {
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, shortcutsEnabled]);
 
   // Reset state when opened/closed.
   useEffect(() => {
@@ -237,7 +242,7 @@ export function CommandPalette() {
 
       {/* Panel */}
       <div
-        className="relative w-full max-w-2xl overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated"
+        className="relative w-full max-w-2xl overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-elevated"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-brand-border px-4 py-3">
@@ -273,21 +278,21 @@ export function CommandPalette() {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-brand-border bg-slate-50 px-4 py-2 text-[11px] text-brand-muted">
+        <div className="flex items-center justify-between gap-3 border-t border-brand-border bg-brand-subtle px-4 py-2 text-[11px] text-brand-muted">
           <span className="flex items-center gap-1.5">
-            <kbd className="rounded border border-brand-border bg-white px-1.5">↑</kbd>
-            <kbd className="rounded border border-brand-border bg-white px-1.5">↓</kbd>
+            <kbd className="rounded border border-brand-border bg-brand-surface px-1.5">↑</kbd>
+            <kbd className="rounded border border-brand-border bg-brand-surface px-1.5">↓</kbd>
             navigate
           </span>
           <span className="flex items-center gap-1.5">
-            <kbd className="rounded border border-brand-border bg-white px-1.5">
+            <kbd className="rounded border border-brand-border bg-brand-surface px-1.5">
               <CornerDownLeft className="inline h-3 w-3" />
             </kbd>
             open
           </span>
           <span className="flex items-center gap-1.5">
-            <kbd className="rounded border border-brand-border bg-white px-1.5">⌘</kbd>
-            <kbd className="rounded border border-brand-border bg-white px-1.5">K</kbd>
+            <kbd className="rounded border border-brand-border bg-brand-surface px-1.5">⌘</kbd>
+            <kbd className="rounded border border-brand-border bg-brand-surface px-1.5">K</kbd>
             toggle
           </span>
         </div>
@@ -356,7 +361,7 @@ function CommandList({
                       "flex w-full items-center gap-3 px-4 py-2 text-left text-sm",
                       isHighlighted
                         ? "bg-brand-blue/10 text-brand-deep"
-                        : "text-brand-ink hover:bg-slate-50"
+                        : "text-brand-ink hover:bg-brand-subtle"
                     )}
                   >
                     <Icon className="h-4 w-4 text-brand-muted" />
@@ -390,14 +395,14 @@ export function CommandPaletteTrigger() {
     <button
       type="button"
       onClick={openCommandPalette}
-      className="group flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-brand-border bg-slate-50 px-0 text-sm text-brand-muted shadow-sm transition hover:border-brand-blue/40 hover:bg-white sm:w-full sm:max-w-md sm:justify-start sm:px-3"
+      className="group flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-brand-border bg-brand-subtle px-0 text-sm text-brand-muted shadow-sm transition hover:border-brand-blue/40 hover:bg-brand-surface sm:w-full sm:max-w-md sm:justify-start sm:px-3"
       aria-label="Open command palette"
     >
       <Search className="h-4 w-4" />
       <span className="hidden flex-1 truncate text-left sm:block">
         Search WorkVanta…
       </span>
-      <kbd className="hidden rounded border border-brand-border bg-white px-1.5 py-0.5 text-[10px] sm:inline">
+      <kbd className="hidden rounded border border-brand-border bg-brand-surface px-1.5 py-0.5 text-[10px] sm:inline">
         ⌘K
       </kbd>
     </button>

@@ -13,7 +13,7 @@ interface AdminTopbarProps {
 export function AdminTopbar({ user }: AdminTopbarProps) {
   const displayName = user.fullName ?? user.email.split("@")[0];
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-brand-border bg-white/95 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-brand-border bg-brand-surface/95 px-4 backdrop-blur md:px-6">
       <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">
         <ShieldCheck className="h-3.5 w-3.5" />
         <span>Super Admin mode</span>
@@ -34,7 +34,7 @@ export function AdminTopbar({ user }: AdminTopbarProps) {
             Sign out
           </button>
         </form>
-        <div className="flex items-center gap-2 rounded-lg border border-brand-border bg-white px-2 py-1.5 text-sm">
+        <div className="flex items-center gap-2 rounded-lg border border-brand-border bg-brand-surface px-2 py-1.5 text-sm">
           <Avatar name={displayName} src={user.avatarUrl} size="sm" />
           <div className="hidden md:block">
             <div className="text-sm font-medium text-brand-ink">{displayName}</div>

@@ -41,7 +41,7 @@ export function BrandScanDrawer({ aiReady }: { aiReady: boolean }) {
           required
           placeholder="https://yourcompany.com"
         />
-        <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-brand-muted">
+        <p className="rounded-lg bg-brand-subtle px-3 py-2 text-xs text-brand-muted">
           <ScanLine className="mr-1 inline h-3 w-3" />
           Tokens used and USD cost are recorded in <code>ai_requests</code> for
           per-workspace usage tracking.

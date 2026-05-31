@@ -109,7 +109,7 @@ export function PipelineBoard({ stages, deals }: Props) {
                 }}
                 onDrop={() => onDrop(stage.id)}
                 className={cn(
-                  "w-72 shrink-0 rounded-2xl border bg-white transition-colors",
+                  "w-72 shrink-0 rounded-2xl border bg-brand-surface transition-colors",
                   isHover
                     ? "border-brand-violet ring-2 ring-brand-violet/30"
                     : "border-brand-border"
@@ -129,7 +129,7 @@ export function PipelineBoard({ stages, deals }: Props) {
                     {stageDeals.length}
                   </span>
                 </div>
-                <div className="border-b border-brand-border bg-slate-50 px-4 py-2 text-xs text-brand-muted">
+                <div className="border-b border-brand-border bg-brand-subtle px-4 py-2 text-xs text-brand-muted">
                   {formatCurrency(stageValue)} · {stage.win_probability ?? 0}%
                 </div>
                 <div className="space-y-2 p-3">
@@ -152,7 +152,7 @@ export function PipelineBoard({ stages, deals }: Props) {
                         onDragStart={() => onDragStart(deal.id)}
                         onDragEnd={onDragEnd}
                         className={cn(
-                          "cursor-grab rounded-lg border border-brand-border bg-white p-3 text-sm shadow-card transition active:cursor-grabbing",
+                          "cursor-grab rounded-lg border border-brand-border bg-brand-surface p-3 text-sm shadow-card transition active:cursor-grabbing",
                           dragId === deal.id && "opacity-50"
                         )}
                       >

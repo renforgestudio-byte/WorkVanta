@@ -16,7 +16,7 @@ export function InsightPanel({
 }: InsightPanelProps) {
   return (
     <div className={cn("card overflow-hidden", className)}>
-      <div className="border-b border-brand-border bg-slate-50/70 px-4 py-3">
+      <div className="border-b border-brand-border bg-brand-subtle/70 px-4 py-3">
         <h3 className="text-sm font-semibold text-brand-deep">{title}</h3>
       </div>
       <div className="space-y-4 p-4">{children}</div>

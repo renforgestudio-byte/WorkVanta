@@ -107,7 +107,7 @@ export function NotificationItem({
   return (
     <div
       className={cn(
-        "group relative rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50",
+        "group relative rounded-lg px-3 py-2.5 transition-colors hover:bg-brand-subtle",
         unread && "bg-blue-50/40",
         compact && "px-2 py-2"
       )}

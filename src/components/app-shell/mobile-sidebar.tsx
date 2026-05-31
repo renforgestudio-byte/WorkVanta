@@ -11,9 +11,10 @@ interface Props {
   workspace: Workspace | null;
   workspaces?: Workspace[];
   user: { fullName: string | null; email: string; avatarUrl: string | null };
+  workspaceScore?: number;
 }
 
-export function MobileSidebar({ workspace, workspaces, user }: Props) {
+export function MobileSidebar({ workspace, workspaces, user, workspaceScore }: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -78,6 +79,7 @@ export function MobileSidebar({ workspace, workspaces, user }: Props) {
                 workspaces={workspaces}
                 user={user}
                 forceMobile
+                workspaceScore={workspaceScore}
               />
             </div>
           </div>

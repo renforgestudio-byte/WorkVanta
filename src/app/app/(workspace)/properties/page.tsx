@@ -3,7 +3,7 @@ import { Building } from "lucide-react";
 import { DashboardShell } from "@/components/app-shell/dashboard-shell";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { MetricCard } from "@/components/ui/metric-grid";
 import { InsightPanel, BreakdownRow } from "@/components/ui/insight-panel";
 import { Badge } from "@/components/ui/badge";
 import { AdminDrawer } from "@/components/admin/admin-drawer";
@@ -32,9 +32,9 @@ interface PropertyRow {
 export default async function PropertiesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ new?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await searchParams;
+  const sp = ((await searchParams) ?? {}) as Record<string, string | string[] | undefined>;
   const ctx = await requireWorkspaceContext();
   const [rows, units] = await Promise.all([
     listProperties(ctx.workspace.id) as Promise<PropertyRow[]>,
@@ -149,6 +149,7 @@ export default async function PropertiesPage({
         rows={rows}
         getRowKey={(p) => p.id}
         searchable
+        searchParams={sp}
         searchPlaceholder="Search by name, location, type…"
         pageSize={25}
         scope="properties"

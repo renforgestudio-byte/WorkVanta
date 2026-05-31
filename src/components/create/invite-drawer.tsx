@@ -71,7 +71,7 @@ export function InviteDrawer({ emailReady }: { emailReady: boolean }) {
                 ? "Email sent. You can also share this link directly."
                 : "Email provider not configured — share this link with the teammate:"}
             </div>
-            <code className="mt-2 block break-all rounded bg-white px-2 py-1.5 text-xs text-brand-deep">
+            <code className="mt-2 block break-all rounded bg-brand-surface px-2 py-1.5 text-xs text-brand-deep">
               {inviteLink}
             </code>
           </div>

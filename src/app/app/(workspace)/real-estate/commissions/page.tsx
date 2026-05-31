@@ -1,12 +1,24 @@
-import { ModuleRouteState } from "@/components/ui/module-route-state";
+import { ModuleDataPage } from "@/components/modules/module-data-page";
+
+export const metadata = { title: "Commissions" };
 
 export default function CommissionsPage() {
   return (
-    <ModuleRouteState
+    <ModuleDataPage
       title="Commissions"
-      description="Commission tracking needs transaction split workflows before it can show production data."
-      backHref="/app/real-estate/properties"
-      backLabel="Back to properties"
+      subtitle="Commission amounts from property transactions."
+      table="property_transactions"
+      titleField="transaction_type"
+      fields={[
+        { key: "status", label: "Status", type: "status" },
+        { key: "amount", label: "Transaction amount", type: "currency" },
+        { key: "commission_amount", label: "Commission", type: "currency" },
+        { key: "expected_close_date", label: "Expected close", type: "date" },
+      ]}
+      orderBy="expected_close_date"
+      emptyTitle="No commissions yet"
+      emptyDescription="Closed and pending property transaction commissions will appear here."
+      backHref="/app/real-estate/transactions"
     />
   );
 }
